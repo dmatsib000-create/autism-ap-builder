@@ -4536,7 +4536,7 @@ function generateNote() {
       L.push('  • If IEP services appear inadequate: parent may request an Independent Educational Evaluation (IEE) at district expense. UF Multidisciplinary Diagnostic and Training Program (UF MDTP) can perform this evaluation and provide intervention recommendations; contact UF MDTP for scheduling.');
       if(S.comorbid.has('ld_reading')){
         L.push('  Reading/literacy intervention:');
-        L.push('  • UF Reading Program: evaluation and intervention for reading disability.');
+        L.push('  • UF Reading Program: evaluation and intervention for reading disability; self-pay only (does not accept insurance). Scottish Rite Foundation scholarships may help cover the evaluation for eligible families. (352) 273-6560');
         L.push('  • Peak Literacy (free tutoring): (352) 234-3172 | info@peakliteracy.org | peakliteracy.org');
         L.push('  • ReadingRockets.org: free reading strategies and resources for parents');
         L.push('  • Orton Academy parent resources: ortonacademy.org/for-parents/resources-for-parents/');
@@ -4561,7 +4561,9 @@ function generateNote() {
     } else {
       L.push('  Specific learning disorder is suspected but formal diagnosis is not yet established. Options for psychoeducational evaluation:');
       L.push('  • IEP pathway (no cost to family): Parent submits a written evaluation request to the school district. Under IDEA, the district must evaluate within 60 days of written consent. Request should specify: academic achievement testing, cognitive processing assessment, and SLD eligibility determination. Family has the right to request this regardless of current IEP/504 status.');
-      L.push('  • UF Multidisciplinary Diagnostic and Training Program (UF MDTP): Comprehensive psychoeducational evaluation, SLD diagnosis, and individualized academic intervention recommendations; accepts self-pay. Contact UF MDTP for scheduling and fees.');
+      L.push('  • UF Multidisciplinary Diagnostic and Training Program (UF MDTP): Comprehensive psychoeducational evaluation, SLD diagnosis, and individualized academic intervention recommendations; no cost to families (state-funded through the Florida Diagnostic and Learning Resources System, FDLRS). Families, schools, or physicians may refer: (352) 294-8248.');
+      // The suspected branch has no domain selection, so this option is conditioned in prose.
+      L.push('  • UF Reading Program (when reading or writing is the main concern): comprehensive oral and written language evaluation, including dyslexia, with recommendations for intervention and accommodations; self-pay only (does not accept insurance). Scottish Rite Foundation scholarships may help cover the evaluation for eligible families. (352) 273-6560');
       L.push('  • FLOAAT: Self-pay psychoeducational testing option for families seeking evaluation outside the school system.');
       L.push('  Interim accommodations while evaluation is pending:');
       L.push('  • Extended time on assignments and assessments');
