@@ -89,7 +89,11 @@ for headings and emphasis. Presence may not.
   must stay defined only in base `:root` and never be overridden inside a
   `:root[data-theme=...]` block — otherwise the ABA/IEP letters bleed the theme
   accent (Warm flips them amber, Slate vermilion), the exact preserved-document
-  regression the manual sweep would otherwise have to catch by eye. It does NOT
+  regression the manual sweep would otherwise have to catch by eye. The letter
+  pins are dark gray and mirrored by the script's `DOC_INK` / `DOC_RULE`
+  constants (the pasted note, DSM table and letter headings use those, since
+  pasted HTML cannot read CSS variables); the lane fails if the pairs differ.
+  It also requires every theme block to define `--desk`. It does NOT
   assert the Warm and Slate blocks define the same token *set* — they
   intentionally differ (Warm's letterpress `--key-*`/`--emboss` vs Slate's
   `--radius-lg`/`--shadow-card`), so set-equality would be a false positive.

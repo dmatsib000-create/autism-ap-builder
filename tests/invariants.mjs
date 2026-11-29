@@ -396,6 +396,8 @@ const CONTRAST_PAIRS = [
   ['hint on a selected chip',       '--accent-hover',   '--accent-soft', 4.5],
   ['white text on copy button',     '#ffffff',          '--btn-green', 4.5],
   ['white text on copy button hover', '#ffffff',        '--btn-green-hover', 4.5],
+  // The empty-note message (and its no-identifiers reminder) sits on the desk, not a card.
+  ['empty-note text on the desk',  '--gray-600',       '--desk',    4.5],
 ];
 const contrastThemes = [['Current', baseTokens], ...themeBlocks.map(([n, b]) => [n, { ...baseTokens, ...declsOf(b) }])];
 for (const [themeName, tokens] of contrastThemes) {
@@ -406,6 +408,31 @@ for (const [themeName, tokens] of contrastThemes) {
     if (r < min) failures.push(
       `Contrast (${themeName} theme): ${what} is ${r.toFixed(2)}:1, under the ${min}:1 WCAG AA floor ` +
       `(${label(fg)} on ${label(bg)}).`
+    );
+  }
+}
+
+// The desk behind the note page is a shade of each theme's own paper. A theme that forgot it
+// would inherit the base cool gray behind warm or slate paper, so every theme names its own.
+for (const [themeName, block] of themeBlocks) {
+  if (!('--desk' in declsOf(block))) failures.push(
+    `The ${themeName} theme block does not define --desk; give it a shade a little darker than its --bg-card.`
+  );
+}
+
+// Document ink: the pasted note, the DSM table and both letters color their headings with the
+// script constants DOC_INK / DOC_RULE (hex, since Word and Epic cannot read CSS variables). The
+// on-screen letter preview reads --letter-ink / --letter-rule. Both pairs must stay equal, or
+// the preview and the paste show two different grays.
+{
+  const ink = html.match(/const DOC_INK='(#[0-9a-f]{6})', DOC_RULE='(#[0-9a-f]{6})'/i);
+  if (!ink) failures.push(`DOC_INK / DOC_RULE constants not found in the script (expected "const DOC_INK='#xxxxxx', DOC_RULE='#xxxxxx'").`);
+  else {
+    const [, docInk, docRule] = ink;
+    const pin = t => (baseTokens[t] || '').toLowerCase();
+    if (pin('--letter-ink') !== docInk.toLowerCase() || pin('--letter-rule') !== docRule.toLowerCase()) failures.push(
+      `Document ink out of step: DOC_INK/DOC_RULE are ${docInk}/${docRule} but --letter-ink/--letter-rule are ` +
+      `${pin('--letter-ink')}/${pin('--letter-rule')}. Change both pairs together.`
     );
   }
 }

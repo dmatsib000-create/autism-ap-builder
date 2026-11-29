@@ -29,7 +29,7 @@
  * ========================================================================== */
 :root {
   /* Brand & accent */
-  --blue:#1e50d2;--blue-light:#dbeafe;--blue-dark:#1438a8;
+  --blue:#2a5a8c;--blue-light:#e3ecf5;--blue-dark:#1d4268;
   --accent:var(--blue);--accent-soft:var(--blue-light);--accent-hover:var(--blue-dark);
   --dx-head-bg:var(--amber-light); /* active-section header tint; themes re-point it */
   /* Neutral scale — warmed slightly toward clinical-paper neutral */
@@ -68,8 +68,7 @@
   /* Type scale (screen) — px units, used for in-app form/UI surfaces.
      Half-px units (9.5/10.5/11.5) are intentional: clinical surfaces use them
      for visual demotion without losing legibility — bumping the token shifts
-     every consumer site at once. Rare one-offs (7px header-badge-mobile,
-     8px header-badge, 12.5px toast, 14px toast-icon / ov-sw-reasons-btn,
+     every consumer site at once. Rare one-offs (12.5px toast, 14px toast-icon / ov-sw-reasons-btn,
      15px h1 / bif-crosscheck-icon) intentionally left as literals; promote
      them to tokens only if they reach ≥3 use sites. Document surfaces
      (note-doc, aba-doc, generated paste output) use pt units instead of px
@@ -81,7 +80,12 @@
   --text-13:13px;
   --text-15:15px;
   /* Surfaces */
-  --surface:#eef1f6;
+  --surface:#f6f7f9;
+  /* The desk behind the note page, and the page width shared by the sheet and the warning
+     banners above it (px, not ch: banners are 12px text and the page 11pt, so ch would differ).
+     Every theme defines its own desk, a shade darker than its paper (invariants lane). */
+  --desk:#e9edf1;
+  --page-w:600px;
   --bg-card:#ffffff;
   --bg-elevated:#ffffff;
   /* Borders (subtle / default / strong) */
@@ -111,12 +115,12 @@
   /* Display face slot — Current uses the system UI stack (so the default render
      is unchanged); themes point this at their bespoke display serif. */
   --font-display:var(--font);
-  /* Letter section-rule — PINNED conservative + theme-independent. The generated
-     ABA/IEP letters must stay formal in every theme, so .aba-doc .aba-sec reads
-     these (not --blue-*, which the themes recolor). Defaults equal the current
-     blue values, so the default render is byte-identical; all themes set them to
-     the SAME values, so the letter never inherits the theme accent. */
-  --letter-ink:#1438a8; --letter-rule:#dbeafe;
+  /* Document ink: section headings and their rule in the letters (and the note's subsection
+     headings when pasted). PINNED and theme-independent, so a letter never inherits the theme
+     accent. Dark gray by the maintainer's decision (2026-11-21). The pasted HTML cannot read
+     CSS variables, so the script carries the same two values as DOC_INK / DOC_RULE; the
+     invariants lane fails if the pair here and the pair there ever differ. */
+  --letter-ink:#374151; --letter-rule:#e5e7eb;
 }
 
 /* ============================================================================
@@ -139,7 +143,7 @@
   --gray-400:#6f6650; --gray-500:#6c6253; --gray-600:#564c3d; --gray-700:#41392d; /* gray-400 darkened (was #938876) for WCAG AA, incl. the warm panel surface */
   --border-control:#8f846d;
   --gray-800:#2a251d; --gray-900:#211d16;
-  --surface:#f3ecdc; --bg-card:#fbf6ea; --bg-elevated:#fffdf7;
+  --surface:#f3ecdc; --bg-card:#fbf6ea; --bg-elevated:#fffdf7; --desk:#e8dec7;
   --border-subtle:#e7ddc8;
   --green:#5d7a3a; --green-light:#e6ecd4; --green-dark:#3c5021;
   --red:#a8432b; --red-light:#f3dcd2; --red-dark:#7a2c19;
@@ -165,7 +169,7 @@
   --gray-400:#6b707b; --gray-500:#5a5f68; --gray-600:#454a52; --gray-700:#2c2f35; /* gray-400 darkened (was #878d97) for WCAG AA, incl. the slate panel surface */
   --border-control:#858a93;
   --gray-800:#191b1f; --gray-900:#15171a;
-  --surface:#f6f6f4; --bg-card:#fcfcfb; --bg-elevated:#ffffff;
+  --surface:#f6f6f4; --bg-card:#fcfcfb; --bg-elevated:#ffffff; --desk:#e6e6e2;
   --border-subtle:#e6e6e2;
   --green:#4a6b43; --green-light:#e4ebe0; --green-dark:#314a2c;
   --red:#a8302a; --red-light:#f2dad7; --red-dark:#7a201b;
@@ -221,15 +225,16 @@
 /* Header label parts (theme-agnostic base; preserves the current "N — Title"). */
 .sec-folio::after{content:'\2014';margin:0 .32em}   /* the dash; removed in Slate */
 .sec-kicker{display:none}                            /* shown only in the Slate masthead */
-/* (no .sec-title base rule needed: text-transform is inherited by default, so the
-   title picks up .sec-head's uppercase automatically; Slate overrides it below.) */
+/* (no .sec-title base rule needed: it inherits .sec-head's sentence-case styling; Slate
+   restyles it below.) */
 
 /* Warm: debossed Fraunces folio numeral (the warm signature on the header). */
+[data-theme="warm"] .app-header h1{letter-spacing:.02em}
 [data-theme="warm"] .sec-folio{font-family:var(--font-display);text-shadow:var(--emboss)}
 
 /* Slate: section = ruled region, not a card. */
 [data-theme="slate"] .section{border:none;border-top:1px solid var(--border-strong);border-radius:0;box-shadow:none;background:transparent}
-[data-theme="slate"] .sec-head{background:none;border-bottom-color:var(--border-subtle);align-items:center}
+[data-theme="slate"] .sec-head{background:none;border-bottom-color:var(--border-subtle)}
 @media (hover:hover){[data-theme="slate"] .sec-head:hover{background:var(--gray-100)}}
 /* Slate: the masthead header — hanging-style folio + vermilion kicker + Newsreader title. */
 [data-theme="slate"] .sec-label{flex:1;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:11px;align-items:center}
@@ -273,27 +278,22 @@ body{font-family:var(--font);font-size:var(--text-13);color:var(--gray-800);back
 
 /* Focus ring — high-contrast, keyboard-only, used on inputs and interactives */
 :where(button,input,select,textarea,a,label.r-opt,.mod-chip,.chip,.ev-src-chip,.ev-obs-chip,.ov-pill,.lang-qual-card,.tab-btn,.sec-head,.expander-btn,.mnav-btn):focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
-.app-header{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-dark) 100%);color:white;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25);position:relative;overflow:hidden}
-.app-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.55) 35%,rgba(255,255,255,.55) 65%,rgba(255,255,255,.05) 100%)}
-.app-header::after{content:'';position:absolute;top:-55px;left:-25px;width:260px;height:150px;background:radial-gradient(ellipse,rgba(255,255,255,.07) 0%,transparent 70%);pointer-events:none}
-.app-header h1{font-family:var(--font-display);font-size:var(--text-15);font-weight:700;letter-spacing:-.02em;line-height:1.25}
-.app-header .sub{margin-top:5px;display:flex;align-items:center;gap:var(--space-1);flex-wrap:wrap}
-.header-badge{display:inline-flex;align-items:center;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.88);white-space:nowrap}
-.header-sep{width:1px;height:20px;background:rgba(255,255,255,.22);margin:0 2px}
+/* Slim light header: the note page is the bold element, the frame stays quiet. */
+.app-header{background:var(--bg-card);color:var(--gray-800);padding:8px 18px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--border-default)}
+.app-header h1{font-family:var(--font-display);font-size:var(--text-15);font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.header-sep{width:1px;height:20px;background:var(--border-default);margin:0 2px}
 /* Theme cycle button — inherits .btn-outline; the swatch previews the live accent. */
 .btn-theme{display:inline-flex;align-items:center;gap:6px}
-.theme-swatch{width:11px;height:11px;border-radius:var(--radius-pill);background:var(--accent);border:1px solid rgba(255,255,255,.55);flex-shrink:0}
+.theme-swatch{width:11px;height:11px;border-radius:var(--radius-pill);background:var(--accent);border:1px solid var(--border-strong);flex-shrink:0}
 .header-actions{display:flex;gap:var(--space-2);align-items:center}
 /* Clear All (and the confirm that replaces it) sits apart from Export / Restore so a reach for one never lands on the other. */
 .header-clear,.header-actions .confirm-inline{margin-left:var(--space-9)}
 .btn{padding:6px 13px;border-radius:var(--radius);border:none;cursor:pointer;font-size:var(--text-12);font-weight:500;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),box-shadow var(--dur) var(--ease),transform var(--dur-fast) var(--ease);font-family:var(--font);letter-spacing:.005em}
 @media (hover:hover){.btn:hover{box-shadow:var(--shadow-sm)}.btn:active{transform:translateY(.5px)}}
-.btn-white{background:var(--bg-card);color:var(--accent-hover)}
-@media (hover:hover){.btn-white:hover{background:var(--accent-soft)}}
-.btn-outline{background:transparent;color:white;border:1px solid rgba(255,255,255,.5)}
-@media (hover:hover){.btn-outline:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.7)}}
-.btn-danger{background:transparent;color:#fca5a5;border:1px solid rgba(252,165,165,.4)}
-@media (hover:hover){.btn-danger:hover{background:rgba(255,0,0,.12);border-color:rgba(252,165,165,.7)}}
+.btn-outline{background:transparent;color:var(--gray-700);border:1px solid var(--border-strong)}
+@media (hover:hover){.btn-outline:hover{background:var(--gray-100);border-color:var(--gray-400)}}
+.btn-danger{background:transparent;color:var(--red-dark);border:1px solid color-mix(in srgb,var(--red) 40%,transparent)}
+@media (hover:hover){.btn-danger:hover{background:var(--red-light);border-color:var(--red)}}
 .btn-blue{background:var(--accent);color:white}
 @media (hover:hover){.btn-blue:hover{background:var(--accent-hover)}}
 /* Warm a11y (WCAG 1.4.3): white on --accent amber (#bf6a1e) is 3.97:1 and fails
@@ -308,7 +308,7 @@ body{font-family:var(--font);font-size:var(--text-13);color:var(--gray-800);back
 .btn-sm{padding:3px 9px;font-size:var(--text-11)}
 .main{display:grid;grid-template-columns:445px 1fr;flex:1;overflow:hidden}
 .left-panel{background:var(--surface);border-right:1px solid var(--gray-200);overflow-y:auto;padding:10px}
-.right-panel{display:flex;flex-direction:column;overflow:hidden;background:var(--gray-50)}
+.right-panel{display:flex;flex-direction:column;overflow:hidden;background:var(--desk)}
 .rp-header{padding:10px 18px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;background:white;flex-shrink:0;flex-wrap:wrap;gap:var(--space-2);box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .rp-header h2{font-size:var(--text-13);font-weight:600;color:var(--gray-700)}
 .note-preview{flex:1;overflow-y:auto;padding:16px 20px}
@@ -319,11 +319,11 @@ body{font-family:var(--font);font-size:var(--text-13);color:var(--gray-800);back
 @keyframes pvGlow{0%,40%{background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}100%{background:transparent;box-shadow:0 0 0 3px transparent}}
 @media (prefers-reduced-motion: reduce){.pv-changed{animation:none!important;background:var(--accent-soft);box-shadow:0 0 0 3px var(--accent-soft)}}
 @media print{.pv-changed{animation:none!important;background:none!important;box-shadow:none!important}}
-.note-empty{text-align:center;color:var(--gray-400);padding:60px 20px;font-size:var(--text-13);line-height:1.8}
+.note-empty{text-align:center;color:var(--gray-600);max-width:var(--page-w);margin:0 auto;padding:60px 20px;font-size:var(--text-13);line-height:1.8}
 .section{margin-bottom:10px;border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-card);box-shadow:var(--shadow-sm);transition:box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
 .section:focus-within{box-shadow:var(--shadow-md);border-color:var(--border-strong)}
-.sec-head{background:linear-gradient(180deg,var(--gray-50) 0%,#f1f2f5 100%);border-bottom:1px solid var(--border-subtle);padding:9px 12px;font-weight:700;font-size:var(--text-11);color:var(--gray-700);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;min-height:38px;transition:background var(--dur) var(--ease)}
-@media (hover:hover){.sec-head:hover{background:linear-gradient(180deg,var(--gray-100) 0%,#eaebee 100%)}}
+.sec-head{background:var(--bg-card);border-bottom:1px solid var(--border-subtle);padding:9px 12px;font-weight:600;font-size:var(--text-13);color:var(--gray-800);cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none;min-height:38px;transition:background var(--dur) var(--ease)}
+@media (hover:hover){.sec-head:hover{background:var(--gray-50)}}
 .sec-head > .sec-btn{flex:1;text-align:left}
 .sec-head > span:last-child{font-size:var(--text-10);color:var(--gray-500);transition:transform var(--dur) var(--ease);display:inline-block;line-height:1}
 .sec-head.collapsed > span:last-child{transform:rotate(-90deg)}
@@ -331,14 +331,14 @@ body{font-family:var(--font);font-size:var(--text-13);color:var(--gray-800);back
 .sec-body.hidden{display:none}
 .field-group{margin-bottom:10px}
 .field-group:last-child{margin-bottom:0}
-.field-label{font-size:var(--text-11);font-weight:700;color:var(--gray-600);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.02em}
+.field-label{font-size:var(--text-12);font-weight:600;color:var(--gray-700);margin-bottom:6px;display:block}
 .field-sublabel{font-size:var(--text-10-5);font-weight:600;color:var(--gray-400);margin:6px 0 4px;display:block;letter-spacing:.02em}
 /* Subordinate label for nested clinical-modifier groups (e.g. Cognitive Data
    Source under Cognitive Profile). Demoted from .field-label via font-weight
    + letter-spacing only — color held at --gray-600 so 8.4:1 AA contrast on
    white stays preserved. Do NOT swap in .field-sublabel here; .field-sublabel
    uses --gray-400 which fails AA at 10.5px (3.7:1) — flagged as spawn-task. */
-.field-nested-label{font-size:var(--text-11);font-weight:500;color:var(--gray-600);text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;display:block}
+.field-nested-label{font-size:var(--text-11-5);font-weight:500;color:var(--gray-600);margin:0 0 4px;display:block}
 /* Wrapper for a nested clinical-modifier field-group. Encodes the parent-child
    relationship via three orthogonal cues: indent (14px from container left),
    thin left border (2px gray-200 connector to the parent field above), and
@@ -389,7 +389,7 @@ body{font-family:var(--font);font-size:var(--text-13);color:var(--gray-800);back
 .pathway-pill.pp-suspected{background:#fef3c7;border-color:#fcd34d;color:var(--amber-dark)}
 .pathway-pill.pp-bif{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
 .pathway-pill.pp-typical{background:#d1fae5;border-color:#6ee7b7;color:#065f46}
-.pathway-pill .pp-prefix{font-weight:700;text-transform:uppercase;font-size:var(--text-9);letter-spacing:.06em;opacity:.85}
+.pathway-pill .pp-prefix{font-weight:700;font-size:var(--text-10);opacity:.85}
 /* PR-K: manual override surfacing. When the clinician has pinned a COG_SPEC_EXCL key,
    the pill grows a second line declaring the override; each pinned specifier checkbox
    in the Specifiers section also gets a "(manual)" caption. Both signals are required so
@@ -493,7 +493,7 @@ body{font-family:var(--font);font-size:var(--text-13);color:var(--gray-800);back
 .lang-qual-card:has(input:checked) .lang-qual-icon{background:#16a34a;border-color:#16a34a;color:white}
 .lang-qual-label{font-size:var(--text-12);font-weight:600;color:#15803d;line-height:1.3}
 .lang-qual-hint{font-size:var(--text-10-5);color:#4d7c0f;margin-top:2px;line-height:1.35;font-weight:400}
-.chip-grp-hd{font-size:var(--text-9);font-weight:700;color:var(--gray-400);letter-spacing:.08em;text-transform:uppercase;width:100%;padding:6px 0 3px;margin-top:1px;border-top:1px solid var(--gray-200)}
+.chip-grp-hd{font-size:var(--text-10-5);font-weight:600;color:var(--gray-500);width:100%;padding:6px 0 3px;margin-top:1px;border-top:1px solid var(--gray-200)}
 .chip-grp-hd:first-child{border-top:none;padding-top:0;margin-top:0}
 .strength-chips{display:flex;flex-wrap:wrap;gap:var(--space-1);margin-bottom:6px}
 /* .str-chip migrated to the .chip primitive (chip chip--sm chip--success); see Phase 2. */
@@ -508,6 +508,7 @@ body{font-family:var(--font);font-size:var(--text-13);color:var(--gray-800);back
 .badge.ok{background:var(--green-light);color:var(--green-dark)}
 .badge.err{background:var(--red-light);color:var(--red-dark)}
 .note-err{background:var(--red-light);border-left:4px solid var(--red);padding:9px 13px;margin-bottom:12px;border-radius:0 4px 4px 0;font-size:var(--text-12);color:var(--red-dark);line-height:1.5}
+.note-preview>.note-err,.note-preview>.note-ok{max-width:var(--page-w);margin-left:auto;margin-right:auto}
 .note-ok{background:var(--green-light);border-left:4px solid var(--green);padding:9px 13px;margin-bottom:12px;border-radius:0 4px 4px 0;font-size:var(--text-12);color:var(--green-dark)}
 .tog{position:relative;width:32px;height:18px;flex-shrink:0}
 .tog-sl{position:absolute;inset:0;background:var(--gray-300);border-radius:9px;transition:background .2s;cursor:pointer}
@@ -522,7 +523,7 @@ input:checked+.tog-sl::after{transform:translateX(14px)}
 .cb-list.col2{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--space-3);row-gap:3px;align-items:start}
 .cb-list.col2>div{grid-column:1/-1}
 /* ── Group separators (generic — used in the Functional Needs, Medical & Referral Flags, and Comorbidity sections) ── */
-.grp-sep{font-size:var(--text-10);font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;padding:5px 0 3px;border-bottom:1px solid var(--gray-200);margin-bottom:4px;margin-top:10px;grid-column:1/-1}
+.grp-sep{font-size:var(--text-11-5);font-weight:600;color:var(--gray-600);padding:5px 0 3px;border-bottom:1px solid var(--gray-200);margin-bottom:4px;margin-top:10px;grid-column:1/-1}
 /* ── Section completion left-border ── */
 .section.has-content{border-left:3px solid var(--green)}
 /* ── Prior-testing expander ── */
@@ -573,7 +574,7 @@ input:checked+.tog-sl::after{transform:translateX(14px)}
    the top-left scan zone. Group header reuses the .grp-sep pattern visually. */
 .ov-group{margin-top:8px}
 .ov-group:first-child{margin-top:0}
-.ov-group-head{font-size:var(--text-10);font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;padding:4px 0 4px;display:block}
+.ov-group-head{font-size:var(--text-11-5);font-weight:600;color:var(--gray-600);padding:4px 0 4px;display:block}
 /* Therapy-status rows — greyed out and click-blocked when the corresponding referral is
    not currently included (auto-no AND not manually overridden to yes). Coupled to the
    tiles above via updateTherapyStatusEnablement() in render(). The label stays visible
@@ -601,7 +602,7 @@ input:checked+.tog-sl::after{transform:translateX(14px)}
    so the preview pane and the clipboard rich HTML render at the same
    scale. Changing this value drifts the preview away from what Epic/Word
    actually shows the clinician. */
-.note-doc{font-family:var(--font);font-size:11pt;line-height:1.8;color:var(--gray-800);background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:22px 28px;min-height:300px;box-shadow:var(--shadow-md);max-width:900px;margin:0 auto}
+.note-doc{font-family:var(--font);font-size:11pt;line-height:1.8;color:var(--gray-800);background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:28px 36px;min-height:300px;box-shadow:var(--shadow-md);max-width:var(--page-w);margin:0 auto}
 .note-doc a{color:var(--blue);text-decoration:none}.note-doc a:hover{text-decoration:underline}
 /* ── DSM-5 ring indicators ─────────── */
 .dsm-rings{display:flex;gap:var(--space-6);align-items:center;margin:6px 0 4px;flex-wrap:wrap}
@@ -616,7 +617,7 @@ input:checked+.tog-sl::after{transform:translateX(14px)}
 .cr-wrap{display:flex;align-items:center;gap:var(--space-1)}
 .cr-wrap .cb-row{flex:1;margin:0}
 .plan-pill{display:none;cursor:pointer;font-size:var(--text-10);padding:1px 8px;border-radius:999px;user-select:none;white-space:nowrap;flex-shrink:0;border:1px solid;transition:all .12s;font-family:var(--font);line-height:1.6}
-.svc-auto-badge{font-size:var(--text-9);padding:2px 7px;border-radius:var(--radius-pill);background:linear-gradient(180deg,var(--accent-soft) 0%,#cdddfb 100%);color:var(--accent-hover);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);margin-left:4px;font-weight:600;vertical-align:middle;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase}
+.svc-auto-badge{font-size:var(--text-10);padding:2px 7px;border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent-hover);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);margin-left:4px;font-weight:600;vertical-align:middle;white-space:nowrap}
 .plan-pill.is-on{display:inline-flex;background:var(--blue-light);color:var(--blue-dark);border-color:var(--blue)}
 .prior-test-row{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
 .outcome-sel{font-size:var(--text-13);padding:6px 10px;border-radius:4px;border:1.5px solid var(--gray-400);background:#fff;color:var(--gray-900);cursor:pointer;min-height:32px}
@@ -628,7 +629,7 @@ input:checked+.tog-sl::after{transform:translateX(14px)}
    pair used elsewhere for warning surfaces (bif-crosscheck, abaLevelWarn). */
 .prior-test-row.outcome-required .outcome-sel{border-color:var(--amber);background:var(--amber-light);color:var(--amber-dark);font-weight:600;box-shadow:0 0 0 2px #fde68a}
 .sub-options{margin:2px 0 4px 22px;padding:5px 8px;background:var(--gray-50);border-radius:4px;border-left:2px solid var(--blue-light)}
-.sub-options .sub-label{font-size:var(--text-10);font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;display:block}
+.sub-options .sub-label{font-size:var(--text-11);font-weight:600;color:var(--gray-600);margin-bottom:3px;display:block}
 /* PHI-tightening: year-only date input. HIPAA Safe Harbor §164.514(b)(2)(C) permits
    year granularity but not finer for dates directly related to an individual.
    width:54px sized for a 4-digit year; -webkit-appearance:none strips the spinner
@@ -656,7 +657,7 @@ input:checked+.tog-sl::after{transform:translateX(14px)}
 .dx-active .sec-head{background:var(--dx-head-bg)!important}
 /* ── Diagnosis status banner ─────────── */
 .dx-banner{background:white;border:2px solid var(--blue);border-radius:8px;padding:10px 14px;margin-bottom:10px;flex-shrink:0;box-shadow:var(--shadow-card)}
-.dx-banner-label{font-size:var(--text-10);font-weight:700;color:var(--blue-dark);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:block}
+.dx-banner-label{font-size:var(--text-12);font-weight:600;color:var(--blue-dark);margin-bottom:6px;display:block}
 .dx-banner .radio-grid{gap:var(--space-1)}
 .dx-banner .r-opt{font-size:var(--text-12);font-weight:500}
 .dx-banner-none{font-size:var(--text-11-5);color:var(--gray-500);margin-top:4px}
@@ -666,7 +667,7 @@ input:checked+.tog-sl::after{transform:translateX(14px)}
 @media (hover:hover){.tab-btn:hover{color:var(--gray-800)}}
 .tab-btn.is-on{background:var(--bg-card);color:var(--accent-hover);box-shadow:var(--shadow-sm);border-color:var(--border-subtle)}
 /* ── ABA letter preview ─────────────── */
-.aba-doc{font-family:var(--font-serif);font-size:11.5pt;line-height:1.85;color:#1a1a2e;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:32px 36px;min-height:300px;max-width:720px;margin:0 auto;box-shadow:var(--shadow-md)}
+.aba-doc{font-family:var(--font-serif);font-size:11.5pt;line-height:1.85;color:#1a1a2e;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:32px 36px;min-height:300px;max-width:var(--page-w);margin:0 auto;box-shadow:var(--shadow-md)}
 .aba-doc h3{font-size:13pt;font-weight:bold;text-align:center;margin-bottom:4px;letter-spacing:.02em}
 .aba-doc .aba-subtitle{text-align:center;font-size:10pt;color:var(--gray-600);margin-bottom:20px;font-style:italic}
 .aba-doc .aba-meta{font-size:10.5pt;margin-bottom:6px}
@@ -708,7 +709,7 @@ body.reviewer-eye .iep-ph,body.reviewer-eye .aba-ph{background:transparent;color
 .pcp-btn.is-on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-hover);font-weight:700}
 .pcp-btn:disabled{opacity:.45;cursor:not-allowed}
 @media (hover:hover){.pcp-btn:not(:disabled):hover{border-color:var(--accent)}}
-.pcp-tag{display:inline-block;min-width:60px;text-align:center;font-size:var(--text-10);font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--gray-500);border:1px dashed var(--border-control);border-radius:var(--radius-sm);padding:4px 0;cursor:help}
+.pcp-tag{display:inline-block;min-width:60px;text-align:center;font-size:var(--text-11);font-weight:600;color:var(--gray-500);border:1px dashed var(--border-control);border-radius:var(--radius-sm);padding:4px 0;cursor:help}
 .pcp-status.pcp-off{background:var(--gray-100);border-left:4px solid var(--gray-300);padding:9px 13px;margin-bottom:12px;border-radius:0 4px 4px 0;font-size:var(--text-12);color:var(--gray-600)}
 .pcp-doc .pcp-hint{font-size:var(--text-11);color:var(--gray-500);margin:18px 0 0;border-top:1px dashed var(--border-subtle);padding-top:9px;line-height:1.5}
 body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-hint,body.reviewer-eye .pcp-row.is-omitted{display:none}
@@ -757,7 +758,7 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
   .sel-dialog .btn,.sel-level-btn{min-height:36px}
 }
 .confirm-inline{display:inline-flex;align-items:center;gap:var(--space-2)}
-.confirm-inline .confirm-prompt{font-size:var(--text-11);color:#fecaca;font-weight:500;margin-right:2px;white-space:nowrap}
+.confirm-inline .confirm-prompt{font-size:var(--text-11);color:var(--red-dark);font-weight:500;margin-right:2px;white-space:nowrap}
 .confirm-inline .btn{padding:4px 10px;font-size:var(--text-11)}
 
 /* ── Mobile responsive — keyboard, touch targets, no horizontal scroll ─ */
@@ -775,14 +776,13 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
   .sec-index{display:none} /* mobile has its own sticky section heads */
   .app-header{flex-wrap:wrap;padding:8px 12px}
   .app-header h1{font-size:var(--text-13)}
-  .header-badge{font-size:7px;padding:1px 5px}
   .header-actions{width:100%;justify-content:flex-end;gap:var(--space-1);flex-wrap:wrap} /* wrap: with flex-end and no wrap, overflow spills off the LEFT edge, where it can't be scrolled to */
   /* Touch target minimums */
   .cb-row{min-height:44px;padding:7px 6px}
   .cb-row input[type=checkbox]{width:18px;height:18px}
   .mod-chip{padding:10px 14px;font-size:var(--text-13);min-height:44px}
   .r-opt{min-height:44px;padding:9px 6px}
-  .sec-head{padding:13px 14px;font-size:var(--text-12);min-height:48px}
+  .sec-head{padding:13px 14px;min-height:48px}
   /* Sticky section headers on mobile — sit under #mobile-nav (top:0,z:50).
      Wayfinding cue when scrolling long Section 4. Opt-out via data-test-mode.
      .section uses overflow:hidden for rounded-corner clipping; that clips
@@ -840,10 +840,9 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
 .preset-bar-label{font-size:var(--text-11);font-weight:600;color:var(--gray-700,#374151)}
 .preset-bar-label span{font-weight:400;color:var(--gray-500,#6b7280)}
 .preset-bar-btns{display:flex;flex-wrap:wrap;gap:var(--space-2,6px)}
-/* Self-contained light-background styling — NOT .btn-outline, which is white-on-dark
-   for the header bar and would be invisible here. */
+/* Self-contained styling, so the preset bar does not change when the header buttons are restyled. */
 .preset-btn{font-size:var(--text-11);padding:5px 9px;white-space:nowrap;background:var(--bg-card,#fff);color:var(--gray-700,#374151);border:1px solid var(--gray-300,#d1d5db)}
-@media (hover:hover){.preset-btn:hover{border-color:var(--accent,#2563eb);color:var(--accent-hover,#1d4ed8);background:var(--accent-soft,#eff6ff)}}
+@media (hover:hover){.preset-btn:hover{border-color:var(--accent);color:var(--accent-hover);background:var(--accent-soft)}}
 .preset-btn.preset-mod{border-style:dashed;font-style:italic;color:var(--gray-500,#6b7280)}
 </style>
 <!-- Pre-paint theme restore: set data-theme before first paint so there is no
@@ -855,13 +854,7 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
 <div id="srAnnounce" class="sr-only" role="status" aria-live="polite"></div>
 <header class="app-header">
   <div>
-    <h1>Autism A&amp;P Builder — Developmental-Behavioral Pediatrics</h1>
-    <div class="sub">
-      <span class="header-badge">Rule-based</span>
-      <span class="header-badge">AI-free</span>
-      <span class="header-badge">No PHI stored</span>
-      <span class="header-badge">EHR-ready</span>
-    </div>
+    <h1>Autism A&amp;P Builder</h1>
   </div>
   <div class="header-actions">
     <button class="btn btn-outline btn-theme" id="themeBtn" onclick="cycleTheme()" title="Switch color theme"><span class="theme-swatch" aria-hidden="true"></span><span id="themeLabel" aria-live="polite">Theme: Current</span></button>
@@ -939,7 +932,7 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
     </div>
     <div class="dx-banner-none" id="dxBannerHint">Select a status to organize the note below.</div>
     <div id="visitTypeRow" style="margin-top:7px">
-      <span class="dx-banner-label dx-banner-label-vt">Visit Type <span style="font-size:var(--text-9);font-weight:400;opacity:.7">(affects note opening)</span></span>
+      <span class="dx-banner-label dx-banner-label-vt">Visit Type <span style="font-size:var(--text-11);font-weight:400;opacity:.75">(affects note opening)</span></span>
       <div class="radio-grid">
         <label class="r-opt"><input type="radio" name="visitType" data-bind="visitType" value="initial">Initial evaluation</label>
         <label class="r-opt"><input type="radio" name="visitType" data-bind="visitType" value="reeval">Re-evaluation</label>
@@ -1899,8 +1892,7 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
     </div>
   </div>
   <div class="note-preview" id="notePreview">
-    <div class="note-empty">Select options in the input form to generate the A&amp;P note.<br><br>
-    <small>No PHI collected or stored. All output requires clinician review.</small></div>
+    <div class="note-empty">Select options in the form to build the A&amp;P note.<br><br><small>Rule-based, with no AI. Nothing you type is saved or sent anywhere, so do not enter names, dates or other identifiers. Every note needs your review before it goes in the chart.</small></div>
   </div>
   <div class="note-sticky-bar" id="noteStickyBar">
     <button class="btn btn-gray btn-sm bar-print" type="button" onclick="window.print()" title="Print the note as shown">Print</button>
@@ -4796,7 +4788,7 @@ function buildDSMTable(esc){
   [['Crit.','44px'],['Description',''],['Status','82px'],['Evidence / Notes','']].forEach(([h,w])=>
     t+=`<th style="background:#f3f4f6;color:#374151;padding:5px 8px;text-align:left;font-size:9.5pt;border-bottom:2px solid #d1d5db;font-weight:600${w?';width:'+w:''}">${h}</th>`);
   t+='</tr></thead><tbody>';
-  const subhdr=(txt)=>t+=`<tr><td colspan="4" style="${cell};background:#dbeafe;color:#1e40af;font-weight:600;font-size:9.5pt;padding:4px 8px">${txt}</td></tr>`;
+  const subhdr=(txt)=>t+=`<tr><td colspan="4" style="${cell};background:#f3f4f6;color:${DOC_INK};font-weight:600;font-size:9.5pt;padding:4px 8px">${txt}</td></tr>`;
   const row=(key,desc,met,required)=>{
     const sc=met?mc:(required?nc:gc);const st=met?'Met':(required?'Not met':'—');
     t+=`<tr><td style="${cell};font-weight:bold">${key}</td><td style="${cell}">${esc(desc)}</td><td style="${cell};color:${sc};font-weight:${met||required?'600':'400'};white-space:nowrap">${st}</td><td style="${cell};color:#4b5563;font-style:italic;font-size:10pt">${esc(S.ev[key.toLowerCase()]||'')}</td></tr>`;
@@ -4815,6 +4807,10 @@ function buildDSMTable(esc){
 }
 
 // ─── RICH HTML GENERATOR ─────────────────────────────────────────────────────
+// Document ink for pasted output: hex because Word and Epic cannot read CSS variables.
+// Mirrors --letter-ink / --letter-rule (invariants lane), so the preview and the paste agree.
+const DOC_INK='#374151', DOC_RULE='#e5e7eb';
+const DOC_SEC_STYLE='font-size:9pt;font-weight:bold;text-transform:uppercase;letter-spacing:.07em;color:'+DOC_INK+';border-bottom:1.5px solid '+DOC_RULE+';padding-bottom:2px;margin:20px 0 8px';
 function generateRichHTML(isPreview=false) {
   const {main}=generateNote();
   const lines=main.split('\n');
@@ -4830,9 +4826,6 @@ function generateRichHTML(isPreview=false) {
     if(!isPreview) return e(s);
     return e(s).replace(/https?:\/\/[^\s<>"]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="color:#2563eb;word-break:break-all">${u}</a>`);
   };
-  // Section color bars for plan numbered sections
-  const sectionColors=['#2563eb','#7c3aed','#0891b2','#059669','#d97706','#dc2626','#6b7280','#0f766e','#be185d'];
-  let planSectionIdx=-1;
   // The primary care list's group labels ("Actions:", "Re-refer to DBP if:") are its only
   // structure, and the PCP reads the list in this pasted note; bold them as the tab does.
   const pcpLabels=new Set(pcpInNoteActive()?pcpSections().map(s=>s.label):[]);
@@ -4842,17 +4835,15 @@ function generateRichHTML(isPreview=false) {
       closeUL();
       const border='border-bottom:2px solid #374151';
       html+=`<p style="font-size:${isPreview?'13pt':'14pt'};font-weight:bold;${border};padding-bottom:3px;margin:18px 0 8px">${e(line)}</p>`;
-      if(line==='PLAN') planSectionIdx=-1;
     }
     else if(/^════/.test(line)||/^────/.test(line)){}
     else if(/^\d+\. [A-Z]/.test(line)){
       closeUL();
-      planSectionIdx++;
-      const col=sectionColors[planSectionIdx%sectionColors.length];
-      const borderL=isPreview?`border-left:4px solid ${col};padding-left:9px;`:'';
+      // Preview-only marker (never pasted); one quiet gray, color is kept for meaning.
+      const borderL=isPreview?'border-left:3px solid #d1d5db;padding-left:9px;':'';
       html+=`<p style="font-weight:bold;margin:14px 0 4px;${borderL}">${e(line)}</p>`;
     }
-    else if(/^── .+ ──/.test(line)){closeUL();html+=`<p style="font-weight:bold;color:#2563eb;font-size:10pt;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px">${e(line.replace(/^── |── $/g,''))}</p>`;if(line==='── DSM-5 Diagnostic Criteria ──'&&S.showDSMTable)html+=buildDSMTable(e);}
+    else if(/^── .+ ──/.test(line)){closeUL();html+=`<p style="font-weight:bold;color:${DOC_INK};font-size:10pt;text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px">${e(line.replace(/^── | ──\s*$/g,''))}</p>`;if(line==='── DSM-5 Diagnostic Criteria ──'&&S.showDSMTable)html+=buildDSMTable(e);}
     else if(/^  • /.test(line)){
       if(!inUL){html+=`<ul style="margin:3px 0 3px 18px;padding:0">`;inUL=true;}
       html+=`<li style="margin-bottom:3px">${linkify(line.replace(/^  • /,''))}</li>`;
@@ -5476,7 +5467,7 @@ function generateABALetter(isPreview=false){
 
   // Clipboard / rich HTML — inline styles
   const S2='font-family:Georgia,"Times New Roman",serif;font-size:11pt;line-height:1.85;color:#1a1a2e;max-width:700px';
-  const secStyle='font-size:9pt;font-weight:bold;text-transform:uppercase;letter-spacing:.07em;color:#1d4ed8;border-bottom:1.5px solid #dbeafe;padding-bottom:2px;margin:20px 0 8px';
+  const secStyle=DOC_SEC_STYLE;
   let h=`<div style="${S2}">`;
   h+=`<p style="font-size:14pt;font-weight:bold;text-align:center;margin-bottom:4px">LETTER OF MEDICAL NECESSITY</p>`;
   h+=`<p style="text-align:center;font-size:10pt;color:#6b7280;margin-bottom:22px;font-style:italic">Applied Behavior Analysis (ABA) Therapy — Autism Spectrum Disorder</p>`;
@@ -6387,7 +6378,7 @@ async function copyIEPLetter(format){
       // into whatever the clinician types over the placeholder, so a highlighted {Student Name}
       // became highlighted "Jane Doe" and had to be un-highlighted by hand. The braces are the marker.
       const ss='font-family:Georgia,"Times New Roman",serif;font-size:11pt;line-height:1.85;color:#1a1a2e;max-width:700px';
-      const secSt='font-size:9pt;font-weight:bold;text-transform:uppercase;letter-spacing:.07em;color:#1d4ed8;border-bottom:1.5px solid #dbeafe;padding-bottom:2px;margin:20px 0 8px';
+      const secSt=DOC_SEC_STYLE;
       let h=`<div style="${ss}">`;
       h+=`<p style="font-size:14pt;font-weight:bold;text-align:center;margin-bottom:4px">PHYSICIAN RECOMMENDATION FOR SPECIAL EDUCATION SERVICES</p>`;
       h+=`<p style="text-align:center;font-size:10pt;color:#6b7280;margin-bottom:22px;font-style:italic">${e(c.letterTypeLabel)}</p>`;
@@ -6840,7 +6831,7 @@ function render(){
   // override pills, prior-testing expander, section headers) runs unconditionally so an
   // emptied form (Clear All) never leaves stale UI behind; each tail step handles empty state.
   let html='';
-  if(!hasInput) html='<div class="note-empty">Select options in the input form to generate the A&P note.<br><br><small>No PHI collected or stored. All output requires clinician review.</small></div>';
+  if(!hasInput) html='<div class="note-empty">Select options in the form to build the A&P note.<br><br><small>Rule-based, with no AI. Nothing you type is saved or sent anywhere, so do not enter names, dates or other identifiers. Every note needs your review before it goes in the chart.</small></div>';
   else{
   if(S.diagStatus==='confirmed'){
     if(!v.complete){const iss=[];if(v.aCount<3)iss.push('A: '+v.aCount+'/3');if(v.bCount<2)iss.push('B: '+v.bCount+'/4');if(!v.cde)iss.push('C/D/E incomplete');html+=`<div class="note-err"><strong>⚠ Criteria Warning:</strong> DSM-5 criteria incomplete for confirmed ASD: ${iss.join('; ')}.</div>`;}
@@ -9351,6 +9342,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   updateEvChips(); // set initial chip visibility for the default age + language level
   initChipToolbars();
   initSectionToggles();
+  renderSecIndex(); // the jump list on the empty form too, before the first change renders
   document.querySelectorAll('.beh-freq-inp').forEach(inp=>{
     inp.addEventListener('input',()=>{S.behavFreq[inp.dataset.freqkey]=inp.value.trim();render();});
   });
