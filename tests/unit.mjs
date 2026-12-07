@@ -943,6 +943,31 @@ const CASES = [
               assert.ok(text('sleepRecheck').endsWith('at the dose in our plan.'));
               a.S.seizureConcern=false; assert.ok(text('tRegress').endsWith('please refer to pediatric neurology.'));
               a.S.focalNeuroFindings=true; assert.ok(text('tRegress').endsWith('please let pediatric neurology know promptly.')); } },
+  { name: 'pcp: the medical-monitoring rows each print on their own selection, never for autism alone',
+    setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; S.langLevel='conversational'; S.dbpFollowUp='pcp'; },
+    check(a){ const ids=()=>a.pcpBuild().groups.manage.rows.map(r=>r.id), text=id=>a.pcpBuild().groups.manage.rows.find(r=>r.id===id).text;
+              const NEW=['antipsychotic','painSource','cycle','diet','pica','seizures','hearing'];
+              assert.deepEqual(ids().filter(k=>NEW.includes(k)), [], 'a confirmed diagnosis alone prints none of them');
+              // Pain source: little or no speech only (the sentence is untrue for a child who speaks).
+              a.S.needsBehavior.add('sib'); assert.ok(!ids().includes('painSource'));
+              a.S.langLevel='nonverbal'; assert.ok(text('painSource').startsWith('Behavior change: Because the child cannot easily tell you about pain'));
+              // Hearing: school age or older, delayed language, no audiology referral in the list.
+              assert.ok(ids().includes('hearing')); a.S.hearingScreenFail=true; assert.ok(!ids().includes('hearing'), 'audiology already referred');
+              a.S.hearingScreenFail=false; a.S.ageGroup='preschool'; assert.ok(!ids().includes('hearing'), 'young children are referred by rule');
+              // Menstrual cycle: adolescent or adult, self-injury/aggression or little speech, and not "he".
+              assert.ok(!ids().includes('cycle')); a.S.ageGroup='adolescent'; a.S.pronouns='she'; assert.ok(ids().includes('cycle'));
+              a.S.pronouns='he'; assert.ok(!ids().includes('cycle')); a.S.pronouns='they'; assert.ok(ids().includes('cycle'));
+              // Seizures: an intellectual disability or global delay specifier, and no neurology or EEG referral.
+              assert.ok(!ids().includes('seizures')); a.S.specifiers.add('withSuspectedID'); assert.ok(ids().includes('seizures'));
+              assert.ok(!/\d/.test(text('seizures')), 'no prevalence figure');
+              a.S.seizureConcern=true; assert.ok(!ids().includes('seizures'), 'an EEG is already ordered'); a.S.seizureConcern=false;
+              a.S.focalNeuroFindings=true; assert.ok(!ids().includes('seizures'), 'neurology is already referred'); a.S.focalNeuroFindings=false;
+              // Diet, pica, antipsychotic: one selection each.
+              a.S.feeding=true; assert.ok(text('diet').includes('limp, leg pain, or refusal to walk, sometimes with bleeding gums'));
+              a.S.needsBehavior.add('pica'); assert.ok(text('pica').includes('repeat the lead level yearly while pica continues')); assert.ok(text('pica').includes('unless they were ordered at our visit'));
+              a.S.antipsychoticRx=true; assert.ok(text('antipsychotic').includes('fasting lipids at 12 weeks and then yearly')); assert.ok(text('antipsychotic').includes('abnormal movements'));
+              // An antipsychotic started today is open work, like the other medications.
+              a.S.rxStartedToday=true; assert.ok(a.pcpBuild().followUp[0].includes('adjust the medication started or changed today')); } },
   { name: 'pcp: only the exception is recorded when the plan was not discussed with the family',
     setup(S){ S.diagStatus='confirmed'; S.dbpFollowUp='pcp'; },
     check(a){ assert.ok(!a.generatePCPPlain().includes('discussed with the family'));

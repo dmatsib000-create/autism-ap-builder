@@ -204,6 +204,7 @@ The two letter generators each have a `*Plain()` sibling (`generateABALetterPlai
 | `pcpInNote` | boolean, default `true` — whether the list is inserted into the A&P note once a plan is chosen |
 | `pcpNotDiscussed` | boolean, default `false` — the follow-up plan was not discussed with the family at the visit; adds one line with a fill-in to the list's follow-up lines under plan `pcp` (§13.3) |
 | `rxStartedToday` | boolean, default `false` — a medication was started or its dose changed at this visit; while a medication block prints it is open work, so a hand-back keeps one return visit (§13.3) |
+| `antipsychoticRx` | boolean, default `false` — the child is on an antipsychotic; adds the `antipsychotic` monitoring row to the primary care list (§13.2) and counts as a medication for the `rxStartedToday` return visit. The note prints no antipsychotic block |
 | `psychReasons` | Set — why psychiatry is involved: `mania_psychosis`, `treatment_failure`, `behavior_rx_failure`, `substance_use`, `safety`. Any entry turns the psychiatry referral on (§7.2 rule 10); labels in `PSYCH_REASON_LABELS` |
 | `pcpOmit` | Set of `PCP_DEFS` row ids the clinician left out |
 | `pcpFirst` | Set of `PCP_DEFS` row ids moved to the top of their group, in click order |
@@ -301,6 +302,7 @@ For Ctrl-F navigation when you remember a property name but not its category:
 | `pcpInNote` | boolean | [§13.1](#131-placement-a-tab-that-also-feeds-the-note) |
 | `pcpNotDiscussed` | boolean | [§13.3](#133-follow-up-lines-a-standing-line-that-selections-override) |
 | `rxStartedToday` | boolean | [§13.3](#133-follow-up-lines-a-standing-line-that-selections-override) |
+| `antipsychoticRx` | boolean | [§13.2](#132-generation-rules) |
 | `psychReasons` | Set | [§7.2](#72-the-18-rules-at-a-glance) rule 10 |
 | `pcpOmit` | Set | [§13.4](#134-editing-and-how-edits-survive-a-rebuild) |
 | `previewMode` | string | [§5.4](#54-fallback-behavior) |
@@ -2011,6 +2013,13 @@ Each action row is `Timing: action.` The list is a letter addressed to the PCP, 
 | `gi` | manage | GI disorder in the plan | primary care |
 | `growth` | manage | a feeding disorder or ARFID in the plan, confirmed or suspected (two wordings) | primary care |
 | `adhd` | manage | a confirmed ADHD presentation in the plan. The start of primary care prescribing is a `{now, or the date DBP confirms a stable dose}` stop, because this clinic adjusts the dose until it is stable and the tool cannot know whether that has happened. The stimulant side-effect sentence prints only with confirmed autism | primary care |
+| `antipsychotic` | manage | `antipsychoticRx` ticked (section 10). The start of primary care prescribing is the same `{now, or the date DBP confirms a stable dose}` stop as the ADHD row | primary care |
+| `painSource` | manage | language level is nonverbal or single words, with a diagnosis status. Not for a child who speaks: the sentence opens "Because the child cannot easily tell you about pain" | primary care |
+| `cycle` | manage | adolescent or young adult, pronoun not "he", with self-injury or aggression selected or little or no speech. The tool records no sex, so the row says "in a patient who menstruates" | primary care |
+| `diet` | manage | the feeding flag, or a feeding disorder or ARFID in the plan (confirmed or suspected). Separate from `growth` so either can be left out | primary care |
+| `pica` | manage | pica selected | primary care, lead repeated yearly |
+| `seizures` | manage | confirmed autism with an intellectual disability or global developmental delay specifier (confirmed or suspected), and neither neurology nor an EEG in the list | primary care |
+| `hearing` | manage | school age or older, language level below conversational, and no audiology referral in the list (young children with a speech concern are referred by `ruleAudiology`) | primary care |
 | `tNewConcern`, `tBehavior`, `tDocs` | refer | `diagStatus` is `confirmed` | — |
 | `tSleep` | refer | `S.sleep` or the sleep-disorder comorbid | — |
 | `tAdhd` | refer | same test as `adhd` | — |
@@ -2105,7 +2114,7 @@ The two classes are the same split `pcpCtx().open` uses to decide what is still 
 
 ### 13.6 Clinical content ledger
 
-**Rewording of 2026-12-07.** The whole list was reworded as a letter from one clinician to another ("Please", "we recommend", timing-first labels, new headings). No trigger, owner, timeframe or clinical statement changed, so every status below still stands. A one-sitting council reviewed it (88 to 92%) and required seven corrections, all applied: "This is not a discharge" kept verbatim; family rows name the family in the sentence; the 60-day clause, the sleep-study clause and the neurology ending keep their conditions (unit case); step 2 of the mood row stays an instruction in its own sentence; "routine care" throughout; timeframe detail kept in the label; headings quoted exactly. Proposed new "medical causes to watch" rows were reviewed by an independent council the same day and are not built yet: they wait on the attending's answers.
+**Rewording of 2026-12-07.** The whole list was reworded as a letter from one clinician to another ("Please", "we recommend", timing-first labels, new headings). No trigger, owner, timeframe or clinical statement changed, so every status below still stands. A one-sitting council reviewed it (88 to 92%) and required seven corrections, all applied: "This is not a discharge" kept verbatim; family rows name the family in the sentence; the 60-day clause, the sleep-study clause and the neurology ending keep their conditions (unit case); step 2 of the mood row stays an instruction in its own sentence; "routine care" throughout; timeframe detail kept in the label; headings quoted exactly. New "medical causes to watch" rows were reviewed by an independent council the same day (four voices, two rounds, 60 to 76% for a selection-driven set; printing them for every child with autism was rejected by all four) and built on the attending's answers: `antipsychotic`, `painSource`, `cycle`, `diet`, `pica`, `seizures`, `hearing`. A vision row was not built: the form cannot tell a failed screen from no screen.
 
 **Plain-language rewrite (maintainer request, 2026-11-12).** Every row and follow-up line was rewritten for the PCP reader: action first, short sentences, "we" for this clinic and "you" for primary care, and a plain reason where one helps ("so it cannot wait", "Nothing is needed from you"). No clinical fact was dropped and no number was added except the ASQ facts below. A row's text may now hold later lines (`\n`) for numbered steps or sub-points: `pcpSectionLines()` prints them as 6-space continuations that the rich note keeps inside the bullet, and `pcpLinesHtml()` indents them on the tab and in the Word copy. Two rows use this: `mood` (the ASQ as three numbered steps) and `tSuicide` (one sub-point per situation). The aim, at the maintainer's request, is that the ASQ reads as easy and doable for a clinician who is not a mental health specialist, which is who NIMH built it for.
 
@@ -2115,6 +2124,13 @@ Per the clinic's working rule, each clinical statement is marked **reworded** (t
 
 | Row | Status | Basis |
 |---|---|---|
+| `antipsychotic` | attending (2026-12-07): the PCP takes over once the dose is stable; lipids yearly. Reworded from the Florida table for the rest | `[fl-bhc-2022]` Table 2: weight and BMI quarterly after week 12; blood pressure and fasting glucose or hemoglobin A1c at baseline, week 12 and annually; extrapyramidal monitoring; prolactin signs ("gynecomastia, galactorrhea, irregular menses"). **Yearly lipids depart from that table (every 5 years) on the attending's decision and follow `[pringsheim-2011]`.** `[hyman-2020]` names the same items with no schedule. "After our baseline tests" keeps baseline with the prescriber (council general pediatrician) |
+| `painSource` | added; gated by the council (2026-12-07, four independent voices) | `[hyman-2020]`, full text: "acute sources of pain, such as otitis media, dental injury, fracture"; "New onset of severe behaviors requires consideration of potential medical reasons"; `[buie-2010]`. "Disrupted sleep" from the same report's GI section |
+| `cycle` | attending (2026-12-07), kept against the council's advice to drop it | `[skommer-2025]`, full text: case reports and surveys, findings "mixed", mainly with intellectual disability. Not in `[hyman-2020]`. Worded as something to consider, never as a finding |
+| `diet` | added | `[hyman-2020]`: "a dietary history should be obtained at health supervision visits"; scurvy reported. Presenting signs: `[defrancesco-2025]` (full text; limp or leg pain 9 of 10), `[ma-2016]`, `[pan-2021]` (abstracts). The council removed the nutrient sentence (protein unverified) and a vitamin C instruction (unsourced) |
+| `pica` | attending (2026-12-07): the PCP orders at follow-up; this clinic may order first when risk is high. Added: the yearly repeat | `[hyman-2020]`: "Laboratory monitoring of blood lead and iron deficiency in children with pica is suggested in the context of primary care". Yearly: `[hauptman-2019]`, one expert review, full text. "CBC and ferritin" is an example, not a guideline's wording |
+| `seizures` | added; no figure by decision of all four council voices | `[hyman-2020]`: risk "is not increased in individuals with ASD without intellectual disability"; onset peaks in early childhood and adolescence; "consult with a pediatric neurologist when concerned about ... the possibility of seizures". The three example signs are clinic wording. `[liu-2022]` and the 7 to 23% range were considered and deliberately not printed |
+| `hearing` | added (three of four council voices); attending: the clinic often orders audiology itself | `[hyman-2020]`: "Children with language delay or inattention to language should have an evaluation of their hearing as part of their initial evaluation". "Speech stalls or regresses" is clinic wording |
 | `therapyStart` | added: PCP confirms at the next visit. Reworded: case manager, repeated waitlist calls (the council general pediatrician's wording). Attending: this clinic placed every referral; some need re-sending for insurance | No guideline gives an interval for confirming services started; "next visit" is a visit, not a number |
 | `referrals` | added: PCP confirms. Reworded: genetics owns its own testing. Attending: re-sending | Note's Medical Referrals text |
 | `earlySteps`, `schoolEval` | reworded (third-birthday deadline, 60 days) | Note; `[idea-34cfr300]` |

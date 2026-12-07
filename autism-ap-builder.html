@@ -1735,7 +1735,9 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
         </div>
         <div class="field-hint" style="margin:5px 0 0;">Choosing a plan finishes the primary care list and adds it to the note. With "No routine DBP follow-up", anything in the form that still needs this clinic (testing to finish, forms to review) is named as the one reason to return.</div>
         <label class="cb-row" style="margin:8px 0 0"><input type="checkbox" id="rxStartedTodayCb"> Medication started or dose changed today</label>
-        <div class="field-hint" style="margin:2px 0 0 22px;">For ADHD, anxiety, depression or OCD medication in the plan. This clinic adjusts the dose until it is stable, so the list keeps one return visit for that instead of handing the child back now.</div>
+        <div class="field-hint" style="margin:2px 0 0 22px;">For ADHD, anxiety, depression or OCD medication in the plan, or an antipsychotic. This clinic adjusts the dose until it is stable, so the list keeps one return visit for that instead of handing the child back now.</div>
+        <label class="cb-row" style="margin:8px 0 0"><input type="checkbox" id="antipsychoticRxCb"> On antipsychotic medication</label>
+        <div class="field-hint" style="margin:2px 0 0 22px;">Adds the monitoring line to the primary care list: weight and BMI, abnormal movements, signs of high prolactin, and yearly blood pressure, glucose and lipids.</div>
       </div>
       <div class="field-group">
         <span class="field-label">Return to Clinic <span style="font-weight:400;color:var(--gray-400);text-transform:none;letter-spacing:0">(optional)</span></span>
@@ -1944,6 +1946,9 @@ function initialState(){ return {
   // A medication was started or its dose changed at this visit. The note's medication blocks
   // say this clinic adjusts the dose until stable, so that titration is open work (pcpCtx).
   rxStartedToday:false,
+  // On an antipsychotic (risperidone or aripiprazole class). Adds the monitoring row to the
+  // primary care list; the note itself prints no antipsychotic block.
+  antipsychoticRx:false,
   // Why psychiatry is involved (see rulePsychiatry). Any entry turns the referral on.
   psychReasons:new Set(),
   specifiers:new Set(),
@@ -3997,8 +4002,9 @@ function generateNote() {
       else if(S.dysmorphism === 'suspected') gxParts.push('features suggestive of possible dysmorphology pending formal evaluation');
       if(S.congenitalAnomalies) gxParts.push('congenital anomalies on physical examination');
       if(S.prenatalAlcohol||S.fasdFeatures) gxParts.push('a clinical picture concerning for fetal alcohol spectrum disorder');
-      // Timing-based urgency differentiation is clinical-experience-based; AAP-2025
-      // does not explicitly differentiate ongoing vs distant regression. Default
+      // Timing-based urgency differentiation is clinical-experience-based; the AAP autism
+      // report [hyman-2020] defines atypical regression (after age 2, motor loss, or
+      // repeated loss) but does not differentiate ongoing from distant regression. Default
       // (empty timing) routes to the conservative-urgent prose variant.
       if(S.developmentalRegression){
         if(S.regressionTiming === 'ongoing') gxParts.push('active developmental regression (urgent referral indicated; rule out neurodegenerative, epileptic, and metabolic etiologies)');
@@ -4240,7 +4246,7 @@ function generateNote() {
     if(S.ag.has('sleep_hygiene')) L.push('  • Sleep Hygiene: Consistent schedule, screen-free hour before bed, dark/cool environment, visual bedtime routine.');
     if(S.ag.has('nutrition')) L.push('  • Nutrition/Feeding: Many children with ASD have sensory-based food selectivity. Strategies: reduce mealtime pressure; offer familiar and novel foods together without requiring tasting; allow food exploration at the child\'s pace. Food chaining (systematic, therapist-guided expansion of food acceptance through a sensory hierarchy) is the primary evidence-based approach — families should implement food chaining only under guidance from an SLP or OT with feeding training, not independently. SLP/OT feeding referral is recommended when the child accepts a narrow range of foods or refuses whole food groups, when nutritional adequacy or growth is in question, or when mealtime distress is affecting family functioning — early referral produces better outcomes than waiting for severity to escalate. Multivitamin recommended if diet is nutritionally restricted.');
     if(S.ag.has('advocacy')) L.push('  • Educational Rights/Advocacy: IDEA rights, Section 504, and special ed advocacy resources provided.');
-    if(S.ag.has('transition')) L.push('  • Transition Planning: Begin by age 14–16. Domains: vocational, post-secondary education, independent living, healthcare transition, guardianship, SSI, ABLE accounts.');
+    if(S.ag.has('transition')) L.push('  • Transition Planning: Health care transition planning should start around ages 12 to 14; school transition planning starts at age 14 (AAP 2020). Domains: vocational, post-secondary education, independent living, healthcare transition, guardianship, SSI, ABLE accounts.');
     if(S.ag.has('puberty')) L.push('  • Puberty/Sexuality/Body Safety: Age-appropriate guidance on puberty, consent, body privacy, and online safety.');
     if(S.ag.has('driving')) L.push('  • Driving: Neuropsychological assessment of attention/executive function to inform readiness. Specialized driver rehabilitation programs available.');
     if(S.ag.has('self_advocacy')) L.push('  • Self-Advocacy: Encourage self-understanding and participation in treatment decisions. ASAN (autisticadvocacy.org).');
@@ -4969,15 +4975,18 @@ function pcpCtx(){
   // (maintainer decision, 2026-11-12). Counted only while a medication block prints; a stable dose is
   // still the PCP's (the "adhd" manage row).
   const psychRx=hasConfirmedADHD()&&inPlan('adhd_combined','adhd_inattentive','adhd_hyperactive')||inPlan('anxiety','depression','ocd');
-  if(S.rxStartedToday&&psychRx) open.push('adjust the medication started or changed today until the dose is stable');
+  if(S.rxStartedToday&&(psychRx||S.antipsychoticRx)) open.push('adjust the medication started or changed today until the dose is stable');
   // Not in this list on purpose (attending decisions, 2026-11-12): the sleep recheck, the
   // mood and safety recheck after a depression plan, constipation, growth checks, and ADHD
   // medication at a stable dose are handed to primary care.
   const depression=inPlan('depression'), anxiety=inPlan('anxiety');
+  // Facts behind the "medical causes to watch" rows (council and attending, 2026-12-07).
+  const lowSpeech=S.langLevel==='nonverbal'||S.langLevel==='singleWord';
+  const idOrGdd=['withID','withSuspectedID','withGDD','withSuspectedGDD'].some(k=>S.specifiers.has(k));
   return {inPlan,therapies,referrals,open,gf:gaitFindings(),who:isTeenPlus()?'patient':'child',
     // The diagnostic evaluation is never handed back unfinished (attending, 2026-11-13).
     evalOpen:S.diagStatus==='suspected'||S.diagStatus==='ruleOut',
-    depression,anxiety,psychRef:referralIncluded('psychiatry'),
+    depression,anxiety,psychRef:referralIncluded('psychiatry'),lowSpeech,idOrGdd,
     // The mood recheck names the PCP as owner, so it exists only once the hand-back is chosen.
     moodRow:depression&&S.dbpFollowUp==='pcp',
     psychRx,
@@ -5084,6 +5093,54 @@ const PCP_DEFS=[
     on:c=>c.adhdRx,
     text:()=>'ADHD medication: We will adjust the dose until it is stable and would appreciate your taking over prescribing from {now, or the date DBP confirms a stable dose}. At each medication visit we recommend checking height, weight, blood pressure, heart rate, sleep, appetite, and mood or irritability.'
       +(S.diagStatus==='confirmed'?' Children with autism have more stimulant side effects than children with ADHD alone, so later dose changes are best made slowly.':'')},
+
+  // ── Medical causes to watch between DBP visits (council and attending, 2026-12-07) ──
+  // Each prints on a selection that says something about this child; none prints for every
+  // child with autism (all four council voices rejected that). Wording is held to its
+  // source and prints no prevalence figure: docs/branching-logic.md §13.6, references.md §11.
+  // PCP takes over once the dose is stable (attending, 2026-12-07). Weight, blood pressure,
+  // glucose or A1c, movement and prolactin surveillance follow the Florida guideline's
+  // Table 2 [fl-bhc-2022]; YEARLY lipids are the attending's decision and follow
+  // [pringsheim-2011], where the Florida table says every 5 years. Baseline tests are ours.
+  {id:'antipsychotic',group:'manage',
+    on:()=>S.antipsychoticRx,
+    text:()=>'Antipsychotic medication: We will adjust the dose until it is stable and would appreciate your taking over prescribing and monitoring from {now, or the date DBP confirms a stable dose}. Please check weight and BMI percentile at each visit, at least every 3 months, and watch for abnormal movements and for signs of high prolactin (breast enlargement, nipple discharge, or irregular periods). After our baseline tests, we recommend blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids at 12 weeks and then yearly.'},
+  // Only for a child with little or no speech: the opening clause is untrue for a child who
+  // can report pain. Sources of pain are the AAP report's own examples [hyman-2020].
+  {id:'painSource',group:'manage',
+    on:c=>c.lowSpeech&&!!S.diagStatus,
+    text:c=>'Behavior change: Because the '+c.who+' cannot easily tell you about pain, new self-injury, aggression, or disrupted sleep is a reason to examine for a source, including constipation or reflux, dental pain, or an ear infection.'},
+  // The attending kept this clause against the council's advice to drop it (2026-12-07).
+  // The evidence is case reports and surveys [skommer-2025], so it is worded as something to
+  // consider, and it prints only for an adolescent or adult with self-injury, aggression,
+  // or little speech selected. The tool records no sex, hence "who menstruates"; it is
+  // left out only when the pronoun chosen is "he".
+  {id:'cycle',group:'manage',
+    on:c=>isTeenPlus()&&S.pronouns!=='he'&&!!S.diagStatus&&(c.lowSpeech||S.needsBehavior.has('aggression')||S.needsBehavior.has('sib')),
+    text:()=>'Menstrual cycle: In a patient who menstruates, please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.'},
+  // Presenting signs are from full-text case series [defrancesco-2025]; gum bleeding is real
+  // but less often first, hence "sometimes".
+  {id:'diet',group:'manage',
+    on:c=>c.feedingDx||c.feedingSuspected||S.feeding,
+    text:()=>'Restricted diet: Please take a diet history at each health supervision visit, including fruit and vegetable intake. Scurvy has been reported in autistic children with very limited diets and can present with a limp, leg pain, or refusal to walk, sometimes with bleeding gums.'},
+  // The PCP orders lead and iron at follow-up; this clinic may order the first tests when
+  // risk is high (attending, 2026-12-07), so the row must not cause a second blood draw.
+  // "Yearly" is [hauptman-2019]; the test names are examples, not a guideline's.
+  {id:'pica',group:'manage',
+    on:()=>S.needsBehavior.has('pica'),
+    text:()=>'Pica: Please check a blood lead level and screen for iron deficiency (for example, CBC and ferritin) unless they were ordered at our visit or a result is already on file, and repeat the lead level yearly while pica continues.'},
+  // Only with an intellectual disability or global delay specifier: the AAP report says
+  // seizure risk may not be raised without intellectual disability [hyman-2020]. Skipped
+  // when neurology or an EEG is already in the list. The example signs are clinic wording.
+  {id:'seizures',group:'manage',
+    on:c=>c.idOrGdd&&S.diagStatus==='confirmed'&&!referralIncluded('neurology')&&!referralIncluded('eeg'),
+    text:()=>'Seizures: Seizures are more common in autistic children, mainly those with intellectual disability, and often begin in early childhood or adolescence. If you are concerned about possible seizures, such as staring spells, unexplained falls, or events in sleep, please consult pediatric neurology.'},
+  // The tool refers young children with a speech concern to audiology itself (ruleAudiology);
+  // for a school-age or older child with delayed language nothing does, so the row covers
+  // that gap. It cannot know whether a hearing test was ever done, hence "if".
+  {id:'hearing',group:'manage',
+    on:()=>isSchoolAgePlus()&&['nonverbal','singleWord','phrase','simpleSentence'].includes(S.langLevel)&&!referralIncluded('audiology'),
+    text:c=>'Hearing: If the '+c.who+' has not had a formal hearing test, or if speech stalls or regresses, please refer to audiology.'},
 
   {id:'tNewConcern',group:'refer',
     on:()=>S.diagStatus==='confirmed',
@@ -7600,6 +7657,7 @@ function clearAll(opts){
   document.getElementById('pcpInNoteCb').checked=true;
   document.getElementById('pcpNotDiscussedCb').checked=false;
   document.getElementById('rxStartedTodayCb').checked=false;
+  document.getElementById('antipsychoticRxCb').checked=false;
   document.getElementById('levelJustificationSCField').value='';
   document.getElementById('levelJustificationRRBField').value='';
   document.getElementById('rtcIntervalField').value='';
@@ -7663,7 +7721,7 @@ const SEL_FIELDS={
   strangerDanger:'flag', safety:'many', ag:'many', showDSMTable:'flag', showDSMLines:'flag',
   insuranceType:'one', abaHours:'one', abaSetting:'many', abaTargets:'many',
   overrides:'map',
-  dbpFollowUp:'one', pcpInNote:'flag', pcpNotDiscussed:'flag', rxStartedToday:'flag', pcpOmit:'many', pcpFirst:'many',
+  dbpFollowUp:'one', pcpInNote:'flag', pcpNotDiscussed:'flag', rxStartedToday:'flag', antipsychoticRx:'flag', pcpOmit:'many', pcpFirst:'many',
   psychReasons:'many',
 };
 // Typed by the clinician, so PHI-capable: never exported, and restore cannot write them
@@ -7680,7 +7738,7 @@ const SEL_MENUS={paeQuantity:'paeDrinksSel',paeFrequency:'paeFrequencySel',paeTi
   evalProfileStatus:'evalProfileStatusSel',evalDxStatus:'evalDxStatusSel',evalDxOutcome:'evalDxOutcomeSel',ados2Module:'ados2ModuleSel'};
 // Flags whose checkbox is wired by id (the rest are data-key="single" / criteriaC-E).
 const SEL_ID_FLAGS={unevenCog:'unevenCogCb',adaptiveStandardized:'adaptiveStandardizedCb',
-  traumaIncludeInIEP:'traumaIncludeInIEP',showDSMTable:'showDSMTable',showDSMLines:'showDSMLines',pcpInNote:'pcpInNoteCb',pcpNotDiscussed:'pcpNotDiscussedCb',rxStartedToday:'rxStartedTodayCb'};
+  traumaIncludeInIEP:'traumaIncludeInIEP',showDSMTable:'showDSMTable',showDSMLines:'showDSMLines',pcpInNote:'pcpInNoteCb',pcpNotDiscussed:'pcpNotDiscussedCb',rxStartedToday:'rxStartedTodayCb',antipsychoticRx:'antipsychoticRxCb'};
 // Sub-rows a parent checkbox reveals from its change handler. Restore fires no handlers,
 // so paintFormFromState recomputes them from S. A new reveal-on-check row needs an entry
 // here (invariants lane checks every hidden-by-default "...Row" id is accounted for).
@@ -7722,7 +7780,7 @@ const SEL_SCOPE_TEMPLATE='scope=template';
 // Categories that are sensitive beyond ordinary clinical detail; a Full string holding
 // any of them gets a named notice in the panel. label -> the fields that carry it.
 const SEL_SENSITIVE={
-  'mental-health and other diagnoses':['comorbid','comorbidInPlan','depressionSafety','traumaIncludeInIEP','specifiers','psychReasons','rxStartedToday'],
+  'mental-health and other diagnoses':['comorbid','comorbidInPlan','depressionSafety','traumaIncludeInIEP','specifiers','psychReasons','rxStartedToday','antipsychoticRx'],
   'prenatal alcohol exposure':['prenatalAlcohol','fasdFeatures','paeEvidence','fasdDomains','paeQuantity','paeFrequency','paeTiming'],
   'family and social circumstances':['socialWork','socialWorkReasons'],
   'genetic and neurological findings':['dysmorphism','congenitalAnomalies','developmentalRegression','regressionTiming','seizureConcern','focalNeuroFindings'],
@@ -8214,7 +8272,7 @@ function updateSectionHeaders(){
     if(out) fu.push(out+' line'+(out>1?'s':'')+' left out');
     if(up) fu.push(up+' moved up');
   }
-  setSH('sh-followup',!!(S.dbpFollowUp||S.rtcInterval||S.pcpExtra.trim()||S.rxStartedToday||fu.length>1),fu.filter(Boolean).join(' · '));
+  setSH('sh-followup',!!(S.dbpFollowUp||S.rtcInterval||S.pcpExtra.trim()||S.rxStartedToday||S.antipsychoticRx||fu.length>1),fu.filter(Boolean).join(' · '));
   autoOpenSections();
   if(!siQueued&&onNextFrame(()=>{siQueued=false;renderSecIndex();})!==null)siQueued=true;
 }
@@ -9369,6 +9427,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('pcpInNoteCb').addEventListener('change',function(){S.pcpInNote=this.checked;render();});
   document.getElementById('pcpNotDiscussedCb').addEventListener('change',function(){S.pcpNotDiscussed=this.checked;render();});
   document.getElementById('rxStartedTodayCb').addEventListener('change',function(){S.rxStartedToday=this.checked;render();});
+  document.getElementById('antipsychoticRxCb').addEventListener('change',function(){S.antipsychoticRx=this.checked;render();});
   document.getElementById('pcpExtraField').addEventListener('input',function(){S.pcpExtra=this.value;render();});
   document.querySelectorAll('.plan-pill[data-cv]').forEach(pill=>{
     pill.addEventListener('click',()=>toggleComorbidPlan(pill.dataset.cv));
