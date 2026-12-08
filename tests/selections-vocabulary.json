@@ -937,6 +937,10 @@
    "type": "flag",
    "values": []
   },
+  "menstruates": {
+   "type": "flag",
+   "values": []
+  },
   "pcpOmit": {
    "type": "many",
    "values": [

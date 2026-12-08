@@ -954,9 +954,10 @@ const CASES = [
               // Hearing: school age or older, delayed language, no audiology referral in the list.
               assert.ok(ids().includes('hearing')); a.S.hearingScreenFail=true; assert.ok(!ids().includes('hearing'), 'audiology already referred');
               a.S.hearingScreenFail=false; a.S.ageGroup='preschool'; assert.ok(!ids().includes('hearing'), 'young children are referred by rule');
-              // Menstrual cycle: adolescent or adult, self-injury/aggression or little speech, and not "he".
-              assert.ok(!ids().includes('cycle')); a.S.ageGroup='adolescent'; a.S.pronouns='she'; assert.ok(ids().includes('cycle'));
-              a.S.pronouns='he'; assert.ok(!ids().includes('cycle')); a.S.pronouns=''; assert.ok(!ids().includes('cycle'), 'an unset pronoun prints nothing'); a.S.pronouns='they'; assert.ok(ids().includes('cycle'));
+              // Menstrual cycle: only the "Patient menstruates" box decides; age, pronoun and behavior do not.
+              a.S.ageGroup='adolescent'; for(const p of ['','he','she','they']){ a.S.pronouns=p; assert.ok(!ids().includes('cycle'), 'printed without the box, pronoun "'+p+'"'); }
+              a.S.menstruates=true; for(const p of ['','he','she','they']){ a.S.pronouns=p; assert.ok(ids().includes('cycle'), 'box ticked, pronoun "'+p+'"'); }
+              assert.equal(text('cycle'), 'Menstrual cycle: Please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.');
               // Seizures: an intellectual disability or global delay specifier, and no neurology or EEG referral.
               assert.ok(!ids().includes('seizures')); a.S.specifiers.add('withSuspectedID'); assert.ok(ids().includes('seizures'));
               assert.ok(!/\d/.test(text('seizures')), 'no prevalence figure');

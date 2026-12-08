@@ -1738,6 +1738,8 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
         <div class="field-hint" style="margin:2px 0 0 22px;">For ADHD, anxiety, depression or OCD medication in the plan, or an antipsychotic. This clinic adjusts the dose until it is stable, so the list keeps one return visit for that instead of handing the child back now.</div>
         <label class="cb-row" style="margin:8px 0 0"><input type="checkbox" id="antipsychoticRxCb"> On antipsychotic medication</label>
         <div class="field-hint" style="margin:2px 0 0 22px;">Adds the monitoring line to the primary care list: weight and BMI, abnormal movements, signs of high prolactin, and yearly blood pressure, glucose and lipids.</div>
+        <label class="cb-row" style="margin:8px 0 0"><input type="checkbox" id="menstruatesCb"> Patient menstruates</label>
+        <div class="field-hint" style="margin:2px 0 0 22px;">Adds a line asking primary care to consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.</div>
       </div>
       <div class="field-group">
         <span class="field-label">Return to Clinic <span style="font-weight:400;color:var(--gray-400);text-transform:none;letter-spacing:0">(optional)</span></span>
@@ -1949,6 +1951,9 @@ function initialState(){ return {
   // On an antipsychotic (risperidone or aripiprazole class). Adds the monitoring row to the
   // primary care list; the note itself prints no antipsychotic block.
   antipsychoticRx:false,
+  // The patient menstruates. The only gate for the list's menstrual-cycle row: the tool
+  // records no sex, and a pronoun is a poor stand-in for it.
+  menstruates:false,
   // Why psychiatry is involved (see rulePsychiatry). Any entry turns the referral on.
   psychReasons:new Set(),
   specifiers:new Set(),
@@ -5126,14 +5131,14 @@ const PCP_DEFS=[
   {id:'painSource',group:'manage',
     on:c=>c.lowSpeech&&!!S.diagStatus,
     text:c=>'Behavior change: Because the '+c.who+' cannot easily tell you about pain, new self-injury, aggression, or disrupted sleep is a reason to examine for a source, including constipation or reflux, dental pain, or an ear infection.'},
-  // The attending kept this clause against the council's advice to drop it (2026-12-07).
-  // The evidence is case reports and surveys [skommer-2025], so it is worded as something to
-  // consider, and it prints only for an adolescent or adult with self-injury, aggression,
-  // or little speech selected. The tool records no sex, hence "who menstruates"; it is
-  // printed only when the pronoun chosen is "she" or "they", so an unset pronoun prints nothing.
+  // The attending kept this row against the council's advice to drop it (2026-12-07). The
+  // evidence is case reports and surveys [skommer-2025], so it is worded as something to
+  // consider. Its only gate is the "Patient menstruates" box (attending, 2026-12-08): an
+  // earlier pronoun rule was wrong both ways ("they" can be a boy; a trans boy using "he"
+  // got no row), and the box prints nothing by default.
   {id:'cycle',group:'manage',
-    on:c=>isTeenPlus()&&(S.pronouns==='she'||S.pronouns==='they')&&!!S.diagStatus&&(c.lowSpeech||S.needsBehavior.has('aggression')||S.needsBehavior.has('sib')),
-    text:()=>'Menstrual cycle: In a patient who menstruates, please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.'},
+    on:()=>S.menstruates&&!!S.diagStatus,
+    text:()=>'Menstrual cycle: Please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.'},
   // Presenting signs are from full-text case series [defrancesco-2025]; gum bleeding is real
   // but less often first, hence "sometimes".
   {id:'diet',group:'manage',
@@ -7674,6 +7679,7 @@ function clearAll(opts){
   document.getElementById('pcpNotDiscussedCb').checked=false;
   document.getElementById('rxStartedTodayCb').checked=false;
   document.getElementById('antipsychoticRxCb').checked=false;
+  document.getElementById('menstruatesCb').checked=false;
   document.getElementById('levelJustificationSCField').value='';
   document.getElementById('levelJustificationRRBField').value='';
   document.getElementById('rtcIntervalField').value='';
@@ -7737,7 +7743,7 @@ const SEL_FIELDS={
   strangerDanger:'flag', safety:'many', ag:'many', showDSMTable:'flag', showDSMLines:'flag',
   insuranceType:'one', abaHours:'one', abaSetting:'many', abaTargets:'many',
   overrides:'map',
-  dbpFollowUp:'one', pcpInNote:'flag', pcpNotDiscussed:'flag', rxStartedToday:'flag', antipsychoticRx:'flag', pcpOmit:'many', pcpFirst:'many',
+  dbpFollowUp:'one', pcpInNote:'flag', pcpNotDiscussed:'flag', rxStartedToday:'flag', antipsychoticRx:'flag', menstruates:'flag', pcpOmit:'many', pcpFirst:'many',
   psychReasons:'many',
 };
 // Typed by the clinician, so PHI-capable: never exported, and restore cannot write them
@@ -7754,7 +7760,7 @@ const SEL_MENUS={paeQuantity:'paeDrinksSel',paeFrequency:'paeFrequencySel',paeTi
   evalProfileStatus:'evalProfileStatusSel',evalDxStatus:'evalDxStatusSel',evalDxOutcome:'evalDxOutcomeSel',ados2Module:'ados2ModuleSel'};
 // Flags whose checkbox is wired by id (the rest are data-key="single" / criteriaC-E).
 const SEL_ID_FLAGS={unevenCog:'unevenCogCb',adaptiveStandardized:'adaptiveStandardizedCb',
-  traumaIncludeInIEP:'traumaIncludeInIEP',showDSMTable:'showDSMTable',showDSMLines:'showDSMLines',pcpInNote:'pcpInNoteCb',pcpNotDiscussed:'pcpNotDiscussedCb',rxStartedToday:'rxStartedTodayCb',antipsychoticRx:'antipsychoticRxCb'};
+  traumaIncludeInIEP:'traumaIncludeInIEP',showDSMTable:'showDSMTable',showDSMLines:'showDSMLines',pcpInNote:'pcpInNoteCb',pcpNotDiscussed:'pcpNotDiscussedCb',rxStartedToday:'rxStartedTodayCb',antipsychoticRx:'antipsychoticRxCb',menstruates:'menstruatesCb'};
 // Sub-rows a parent checkbox reveals from its change handler. Restore fires no handlers,
 // so paintFormFromState recomputes them from S. A new reveal-on-check row needs an entry
 // here (invariants lane checks every hidden-by-default "...Row" id is accounted for).
@@ -8288,7 +8294,7 @@ function updateSectionHeaders(){
     if(out) fu.push(out+' line'+(out>1?'s':'')+' left out');
     if(up) fu.push(up+' moved up');
   }
-  setSH('sh-followup',!!(S.dbpFollowUp||S.rtcInterval||S.pcpExtra.trim()||S.rxStartedToday||S.antipsychoticRx||fu.length>1),fu.filter(Boolean).join(' · '));
+  setSH('sh-followup',!!(S.dbpFollowUp||S.rtcInterval||S.pcpExtra.trim()||S.rxStartedToday||S.antipsychoticRx||S.menstruates||fu.length>1),fu.filter(Boolean).join(' · '));
   autoOpenSections();
   if(!siQueued&&onNextFrame(()=>{siQueued=false;renderSecIndex();})!==null)siQueued=true;
 }
@@ -9444,6 +9450,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('pcpNotDiscussedCb').addEventListener('change',function(){S.pcpNotDiscussed=this.checked;render();});
   document.getElementById('rxStartedTodayCb').addEventListener('change',function(){S.rxStartedToday=this.checked;render();});
   document.getElementById('antipsychoticRxCb').addEventListener('change',function(){S.antipsychoticRx=this.checked;render();});
+  document.getElementById('menstruatesCb').addEventListener('change',function(){S.menstruates=this.checked;render();});
   document.getElementById('pcpExtraField').addEventListener('input',function(){S.pcpExtra=this.value;render();});
   document.querySelectorAll('.plan-pill[data-cv]').forEach(pill=>{
     pill.addEventListener('click',()=>toggleComorbidPlan(pill.dataset.cv));

@@ -3,7 +3,7 @@
 // self-injury, pica, a feeding flag and an antipsychotic, handed back to primary care.
 // Every new row prints here, each on its own selection:
 //   antipsychotic (the antipsychotic box), painSource (little or no speech), cycle
-//   (adolescent with self-injury or little speech), diet (feeding flag), pica (pica),
+//   (the "Patient menstruates" box), diet (feeding flag), pica (pica),
 //   seizures (intellectual disability specifier, no neurology or EEG referral), hearing
 //   (school age or older, delayed language, no audiology referral).
 // None of them prints for a child with autism alone; unit cases cover the gating.
@@ -24,6 +24,7 @@ export default {
     S.needsBehavior.add('pica');
     S.feeding = true;
     S.antipsychoticRx = true;
+    S.menstruates = true;
     S.dbpFollowUp = 'pcp';
   },
 };

@@ -205,6 +205,7 @@ The two letter generators each have a `*Plain()` sibling (`generateABALetterPlai
 | `pcpNotDiscussed` | boolean, default `false` — the follow-up plan was not discussed with the family at the visit; adds one line with a fill-in to the list's follow-up lines under plan `pcp` (§13.3) |
 | `rxStartedToday` | boolean, default `false` — a medication was started or its dose changed at this visit; while a medication block prints it is open work, so a hand-back keeps one return visit (§13.3) |
 | `antipsychoticRx` | boolean, default `false` — the child is on an antipsychotic; adds the `antipsychotic` monitoring row to the primary care list (§13.2) and counts as a medication for the `rxStartedToday` return visit. The note prints an `ANTIPSYCHOTIC MEDICATION` section with the same brace stops as the other medication blocks (no drug name, no dose) |
+| `menstruates` | boolean, default `false` — the patient menstruates; the only gate for the `cycle` row of the primary care list (§13.2). The tool records no sex |
 | `psychReasons` | Set — why psychiatry is involved: `mania_psychosis`, `treatment_failure`, `behavior_rx_failure`, `substance_use`, `safety`. Any entry turns the psychiatry referral on (§7.2 rule 10); labels in `PSYCH_REASON_LABELS` |
 | `pcpOmit` | Set of `PCP_DEFS` row ids the clinician left out |
 | `pcpFirst` | Set of `PCP_DEFS` row ids moved to the top of their group, in click order |
@@ -303,6 +304,7 @@ For Ctrl-F navigation when you remember a property name but not its category:
 | `pcpNotDiscussed` | boolean | [§13.3](#133-follow-up-lines-a-standing-line-that-selections-override) |
 | `rxStartedToday` | boolean | [§13.3](#133-follow-up-lines-a-standing-line-that-selections-override) |
 | `antipsychoticRx` | boolean | [§13.2](#132-generation-rules) |
+| `menstruates` | boolean | [§13.2](#132-generation-rules) |
 | `psychReasons` | Set | [§7.2](#72-the-18-rules-at-a-glance) rule 10 |
 | `pcpOmit` | Set | [§13.4](#134-editing-and-how-edits-survive-a-rebuild) |
 | `previewMode` | string | [§5.4](#54-fallback-behavior) |
@@ -2015,7 +2017,7 @@ Each action row is `Timing: action.` The list is a letter addressed to the PCP, 
 | `adhd` | manage | a confirmed ADHD presentation in the plan. The start of primary care prescribing is a `{now, or the date DBP confirms a stable dose}` stop, because this clinic adjusts the dose until it is stable and the tool cannot know whether that has happened. The stimulant side-effect sentence prints only with confirmed autism | primary care |
 | `antipsychotic` | manage | `antipsychoticRx` ticked (section 10), with a diagnosis status. The note prints a matching `ANTIPSYCHOTIC MEDICATION` section (§13.5). The start of primary care prescribing is the same `{now, or the date DBP confirms a stable dose}` stop as the ADHD row | primary care |
 | `painSource` | manage | language level is nonverbal or single words, with a diagnosis status. Not for a child who speaks: the sentence opens "Because the child cannot easily tell you about pain" | primary care |
-| `cycle` | manage | adolescent or young adult, pronoun "she" or "they" (an unset pronoun prints nothing), with self-injury or aggression selected or little or no speech. The tool records no sex, so the row says "in a patient who menstruates" | primary care |
+| `cycle` | manage | the "Patient menstruates" box (`menstruates`, section 10), with a diagnosis status. Nothing else gates it: not age, pronoun or behavior. A pronoun rule was tried first and replaced on 2026-12-08, because "they" can be a boy and a trans boy using "he" got no row | primary care |
 | `diet` | manage | a diagnosis status, and the feeding flag or a feeding disorder or ARFID in the plan (confirmed or suspected). Says "children", not "autistic children", when autism is being ruled out. Separate from `growth` so either can be left out | primary care |
 | `pica` | manage | a diagnosis status and pica selected | primary care, lead repeated yearly |
 | `seizures` | manage | confirmed autism with an intellectual disability or global developmental delay specifier (confirmed or suspected), and neither neurology nor an EEG in the list | primary care |
