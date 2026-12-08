@@ -10,7 +10,7 @@
 export default {
   name: 'pcp-medical-monitoring-rows',
   describe: 'Adolescent, confirmed ASD with ID, single words, self-injury, pica, feeding flag, antipsychotic: all monitoring rows',
-  outputs: ['pcp'],
+  outputs: ['note', 'pcp'],
   apply(S) {
     S.visitType = 'followup';
     S.ageGroup = 'adolescent';

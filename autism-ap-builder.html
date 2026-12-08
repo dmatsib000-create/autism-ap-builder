@@ -1746,7 +1746,7 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
       <div class="field-group">
         <span class="field-label">Your own lines for primary care <span style="font-weight:400;color:var(--gray-400);text-transform:none;letter-spacing:0">(optional)</span></span>
         <div class="field-hint" style="margin:2px 0 4px;">One recommendation per line. They print after the generated actions, exactly as typed, and are not saved in a selections string.</div>
-        <textarea class="strengths-area" id="pcpExtraField" aria-label="Your own recommendations for primary care" rows="3" placeholder="PCP (next visit): recheck weight after the medication change"></textarea>
+        <textarea class="strengths-area" id="pcpExtraField" aria-label="Your own recommendations for primary care" rows="3" placeholder="At the next visit: please recheck weight after the medication change"></textarea>
         <span class="phi-hint">PHI-free zone: no names, MRNs, dates, or result values. Avoid curly braces { }, which Epic treats as fill-in stops.</span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -3964,6 +3964,21 @@ function generateNote() {
     L.push('');
   }
 
+  // The primary care list hands antipsychotic monitoring to the PCP, and the PCP reads the
+  // list in this note, so the note must record the medication behind that line. Same shape
+  // as the other medication blocks: no drug name and no dose, only brace stops. The schedule
+  // restates the list's (Florida Table 2, with yearly lipids by the attending's decision).
+  if(S.antipsychoticRx){
+    L.push(n+++'. ANTIPSYCHOTIC MEDICATION');
+    L.push('Antipsychotic medication is prescribed for {indication, for example irritability or aggression}. Behavioral strategies continue alongside it.');
+    L.push('  • '+RX_FILL);
+    L.push('  • '+RX_DOSE_SOURCE);
+    L.push('  • Baseline weight, height, BMI percentile, blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids: {obtained / ordered today}.');
+    L.push('  • Monitoring: weight and BMI percentile, abnormal movements, and signs of high prolactin at each visit; blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids at 12 weeks and then yearly.');
+    L.push('  • '+rxOwner('This clinic adjusts the dose until it is stable; primary care then continues the medication and its monitoring. Return to this clinic if the behavior is not improving, or if the medication is not tolerated.'));
+    L.push('');
+  }
+
   // Medical referrals
   const hA=referralIncluded('audiology'),hG=referralIncluded('genetics'),
     hN=referralIncluded('neurology'),hQ=referralIncluded('qbtest'),
@@ -5097,13 +5112,14 @@ const PCP_DEFS=[
   // ── Medical causes to watch between DBP visits (council and attending, 2026-12-07) ──
   // Each prints on a selection that says something about this child; none prints for every
   // child with autism (all four council voices rejected that). Wording is held to its
-  // source and prints no prevalence figure: docs/branching-logic.md §13.6, references.md §11.
+  // source and prints no prevalence figure. All need a diagnosis status, so none prints from
+  // a half-filled form: docs/branching-logic.md §13.6, references.md §11.
   // PCP takes over once the dose is stable (attending, 2026-12-07). Weight, blood pressure,
   // glucose or A1c, movement and prolactin surveillance follow the Florida guideline's
   // Table 2 [fl-bhc-2022]; YEARLY lipids are the attending's decision and follow
   // [pringsheim-2011], where the Florida table says every 5 years. Baseline tests are ours.
   {id:'antipsychotic',group:'manage',
-    on:()=>S.antipsychoticRx,
+    on:()=>S.antipsychoticRx&&!!S.diagStatus,
     text:()=>'Antipsychotic medication: We will adjust the dose until it is stable and would appreciate your taking over prescribing and monitoring from {now, or the date DBP confirms a stable dose}. Please check weight and BMI percentile at each visit, at least every 3 months, and watch for abnormal movements and for signs of high prolactin (breast enlargement, nipple discharge, or irregular periods). After our baseline tests, we recommend blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids at 12 weeks and then yearly.'},
   // Only for a child with little or no speech: the opening clause is untrue for a child who
   // can report pain. Sources of pain are the AAP report's own examples [hyman-2020].
@@ -5114,32 +5130,32 @@ const PCP_DEFS=[
   // The evidence is case reports and surveys [skommer-2025], so it is worded as something to
   // consider, and it prints only for an adolescent or adult with self-injury, aggression,
   // or little speech selected. The tool records no sex, hence "who menstruates"; it is
-  // left out only when the pronoun chosen is "he".
+  // printed only when the pronoun chosen is "she" or "they", so an unset pronoun prints nothing.
   {id:'cycle',group:'manage',
-    on:c=>isTeenPlus()&&S.pronouns!=='he'&&!!S.diagStatus&&(c.lowSpeech||S.needsBehavior.has('aggression')||S.needsBehavior.has('sib')),
+    on:c=>isTeenPlus()&&(S.pronouns==='she'||S.pronouns==='they')&&!!S.diagStatus&&(c.lowSpeech||S.needsBehavior.has('aggression')||S.needsBehavior.has('sib')),
     text:()=>'Menstrual cycle: In a patient who menstruates, please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.'},
   // Presenting signs are from full-text case series [defrancesco-2025]; gum bleeding is real
   // but less often first, hence "sometimes".
   {id:'diet',group:'manage',
-    on:c=>c.feedingDx||c.feedingSuspected||S.feeding,
-    text:()=>'Restricted diet: Please take a diet history at each health supervision visit, including fruit and vegetable intake. Scurvy has been reported in autistic children with very limited diets and can present with a limp, leg pain, or refusal to walk, sometimes with bleeding gums.'},
+    on:c=>!!S.diagStatus&&(c.feedingDx||c.feedingSuspected||S.feeding),
+    text:()=>'Restricted diet: Please take a diet history at each health supervision visit, including fruit and vegetable intake. Scurvy has been reported in '+(S.diagStatus==='ruleOut'?'children':'autistic children')+' with very limited diets and can present with a limp, leg pain, or refusal to walk, sometimes with bleeding gums.'},
   // The PCP orders lead and iron at follow-up; this clinic may order the first tests when
   // risk is high (attending, 2026-12-07), so the row must not cause a second blood draw.
   // "Yearly" is [hauptman-2019]; the test names are examples, not a guideline's.
   {id:'pica',group:'manage',
-    on:()=>S.needsBehavior.has('pica'),
+    on:()=>!!S.diagStatus&&S.needsBehavior.has('pica'),
     text:()=>'Pica: Please check a blood lead level and screen for iron deficiency (for example, CBC and ferritin) unless they were ordered at our visit or a result is already on file, and repeat the lead level yearly while pica continues.'},
   // Only with an intellectual disability or global delay specifier: the AAP report says
   // seizure risk may not be raised without intellectual disability [hyman-2020]. Skipped
   // when neurology or an EEG is already in the list. The example signs are clinic wording.
   {id:'seizures',group:'manage',
     on:c=>c.idOrGdd&&S.diagStatus==='confirmed'&&!referralIncluded('neurology')&&!referralIncluded('eeg'),
-    text:()=>'Seizures: Seizures are more common in autistic children, mainly those with intellectual disability, and often begin in early childhood or adolescence. If you are concerned about possible seizures, such as staring spells, unexplained falls, or events in sleep, please consult pediatric neurology.'},
+    text:()=>'Seizures: The risk is higher in autistic children, mainly those with intellectual disability, and seizures often begin in early childhood or adolescence. If you are concerned about possible seizures, such as staring spells, unexplained falls, or events in sleep, please consult pediatric neurology.'},
   // The tool refers young children with a speech concern to audiology itself (ruleAudiology);
   // for a school-age or older child with delayed language nothing does, so the row covers
   // that gap. It cannot know whether a hearing test was ever done, hence "if".
   {id:'hearing',group:'manage',
-    on:()=>isSchoolAgePlus()&&['nonverbal','singleWord','phrase','simpleSentence'].includes(S.langLevel)&&!referralIncluded('audiology'),
+    on:()=>!!S.diagStatus&&isSchoolAgePlus()&&['nonverbal','singleWord','phrase','simpleSentence'].includes(S.langLevel)&&!referralIncluded('audiology'),
     text:c=>'Hearing: If the '+c.who+' has not had a formal hearing test, or if speech stalls or regresses, please refer to audiology.'},
 
   {id:'tNewConcern',group:'refer',

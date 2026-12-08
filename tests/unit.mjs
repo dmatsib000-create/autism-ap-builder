@@ -956,7 +956,7 @@ const CASES = [
               a.S.hearingScreenFail=false; a.S.ageGroup='preschool'; assert.ok(!ids().includes('hearing'), 'young children are referred by rule');
               // Menstrual cycle: adolescent or adult, self-injury/aggression or little speech, and not "he".
               assert.ok(!ids().includes('cycle')); a.S.ageGroup='adolescent'; a.S.pronouns='she'; assert.ok(ids().includes('cycle'));
-              a.S.pronouns='he'; assert.ok(!ids().includes('cycle')); a.S.pronouns='they'; assert.ok(ids().includes('cycle'));
+              a.S.pronouns='he'; assert.ok(!ids().includes('cycle')); a.S.pronouns=''; assert.ok(!ids().includes('cycle'), 'an unset pronoun prints nothing'); a.S.pronouns='they'; assert.ok(ids().includes('cycle'));
               // Seizures: an intellectual disability or global delay specifier, and no neurology or EEG referral.
               assert.ok(!ids().includes('seizures')); a.S.specifiers.add('withSuspectedID'); assert.ok(ids().includes('seizures'));
               assert.ok(!/\d/.test(text('seizures')), 'no prevalence figure');
@@ -966,6 +966,13 @@ const CASES = [
               a.S.feeding=true; assert.ok(text('diet').includes('limp, leg pain, or refusal to walk, sometimes with bleeding gums'));
               a.S.needsBehavior.add('pica'); assert.ok(text('pica').includes('repeat the lead level yearly while pica continues')); assert.ok(text('pica').includes('unless they were ordered at our visit'));
               a.S.antipsychoticRx=true; assert.ok(text('antipsychotic').includes('fasting lipids at 12 weeks and then yearly')); assert.ok(text('antipsychotic').includes('abnormal movements'));
+              // The note records the antipsychotic the list hands over, with no dose and no drug name.
+              const m=()=>a.generateNote().main;
+              assert.ok(m().includes('ANTIPSYCHOTIC MEDICATION')); assert.ok(!/\d\s?mg\b/.test(m())); assert.ok(m().includes('primary care then continues the medication and its monitoring'));
+              a.S.dbpFollowUp='dbp'; assert.ok(m().includes('This clinic prescribes and adjusts this medication.')); assert.ok(!m().includes('primary care then continues the medication and its monitoring')); a.S.dbpFollowUp='pcp';
+              // Ruling autism out: the diet row no longer says "autistic children"; with no status, no row prints.
+              a.S.diagStatus='ruleOut'; assert.ok(text('diet').includes('reported in children with very limited diets'));
+              a.S.diagStatus=''; assert.deepEqual(ids().filter(k=>NEW.includes(k)), [], 'no diagnosis status, no monitoring row'); a.S.diagStatus='confirmed';
               // An antipsychotic started today is open work, like the other medications.
               a.S.rxStartedToday=true; assert.ok(a.pcpBuild().followUp[0].includes('adjust the medication started or changed today')); } },
   { name: 'pcp: only the exception is recorded when the plan was not discussed with the family',
