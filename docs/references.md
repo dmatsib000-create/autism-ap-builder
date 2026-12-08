@@ -33,13 +33,16 @@ Centralized bibliography for `autism-ap-builder.html` and its companion docs.
 
 The four citations in this section are the complete reference set the tool surfaces in the ABA Letter of Medical Necessity and the A&P note's ASD management plan. They are the references payors, school districts, and TRICARE/ChampVA reviewers see. Each is conditionally enumerated (Ref. 1 through Ref. 3 or 4 depending on `young` and `isMilitary` flags) so the in-letter numbering tracks the actual citations included.
 
-### `[hyman-2020]` — AAP Clinical Practice Guideline on ASD
+### `[hyman-2020]` — AAP clinical report on ASD (reaffirmed October 2025)
 
 Hyman SL, Levy SE, Myers SM, et al.; Council on Children with Disabilities, Section on Developmental and Behavioral Pediatrics. **Identification, Evaluation, and Management of Children With Autism Spectrum Disorder.** *Pediatrics.* 2020;145(1):e20193447. doi:10.1542/peds.2019-3447 (PMID 31843864)
 
 - **Used for:** A&P note reference #1 ([autism-ap-builder.html:3305](../autism-ap-builder.html#L3305)); ABA letter reference #1 ([autism-ap-builder.html:4554](../autism-ap-builder.html#L4554)).
 - **Supports the claim:** AAP-endorsed standard of care for identification, evaluation, and management of ASD — the canonical citation for medical-necessity arguments in the ABA letter.
-- **Verified:** bibliographic details confirmed against PubMed PMID 31843864 on 2026-10-31 (Claude session; published online 2019-12-16, print issue January 2020) — maintainer initials pending
+- **Also used for (2026-12-07):** the note's Transition Planning line ("Health care transition planning should start around ages 12 to 14; school transition planning starts at age 14 (AAP 2020)"), which had no citation and said 14 to 16; the `painSource`, `diet`, `pica`, `seizures`, `hearing` and `antipsychotic` rows of `PCP_DEFS` (docs/branching-logic.md §13.6); the regression-timing code comment that used to cite an unidentified "AAP-2025".
+- **Quoted from the full text:** "Planning for medical transition for all aspects of health care should start around ages 12 to 14 years. Educational transition starts at the school level at age 14 years"; "Careful history and physical to look for medical factors that may cause or exacerbate challenging behaviors (eg, gastroesophageal reflux and acute sources of pain, such as otitis media, dental injury, fracture, and others)"; "a dietary history should be obtained at health supervision visits"; "Laboratory monitoring of blood lead and iron deficiency in children with pica is suggested in the context of primary care"; seizures "range from 7% to 23%" in community samples, and "the risk for seizures is not increased in individuals with ASD without intellectual disability"; "consult with a pediatric neurologist when concerned about atypical regression or the possibility of seizures"; "Children with language delay or inattention to language should have an evaluation of their hearing as part of their initial evaluation"; antipsychotic monitoring: "periodic assessment for extrapyramidal symptoms; measurement of wt, height, and BMI; and laboratory monitoring of glucose and lipid levels" (no schedule). It defines atypical regression as "later than 2 years of age, motor regression, or multiple regressions" and does not distinguish ongoing from distant regression.
+- **Status:** a clinical report, not a clinical practice guideline. The PDF's first page states "This Clinical Report was reaffirmed October 2025."
+- **Verified:** bibliographic details confirmed against PubMed PMID 31843864 on 2026-10-31 (published online 2019-12-16, print issue January 2020). Full text read on 2026-12-07 from the PDF the maintainer supplied (Claude session). Maintainer initials pending.
 
 ### `[weitlauf-ahrq-2014]` — AHRQ Comparative Effectiveness Review on ABA
 
@@ -47,7 +50,7 @@ Weitlauf AS, McPheeters ML, Peters B, et al. **Therapies for Children with Autis
 
 - **Used for:** A&P note reference #2 ([autism-ap-builder.html:3306](../autism-ap-builder.html#L3306)); ABA letter reference #2 ([autism-ap-builder.html:4555](../autism-ap-builder.html#L4555)).
 - **Supports the claim:** AHRQ-level evidence base for ABA-class behavioral interventions; the federal-agency citation that strengthens medical-necessity arguments for payors.
-- **Verified:** partially, 2026-10-31 (Claude session). A PubMed search on author Weitlauf AS plus the exact title returns PMID 25210724, the NCBI Bookshelf record for this report, so the report exists under this title and lead author. PubMed's metadata service does not return Bookshelf records and the Bookshelf page blocked automated reading, so report number, co-authors, and year were not re-read. Maintainer to open NBK241444 and initial.
+- **Verified:** partially, 2026-10-31 (Claude session). A PubMed search on author Weitlauf AS plus the exact title returns PMID 25210724, the NCBI Bookshelf record for this report, so the report exists under this title and lead author. PubMed's metadata service does not return Bookshelf records and the Bookshelf page blocked automated reading, so report number, co-authors, and year were not re-read. A second attempt on 2026-12-07 got no further: PubMed's metadata service returned no record for PMID 25210724, and the NCBI Bookshelf host is not reachable from the cloud session. Still partial. Maintainer to open NBK241444, confirm report number 137, the co-authors and the year, and initial.
 
 ### `[reichow-cochrane-2018]` — Cochrane EIBI review
 
@@ -66,14 +69,9 @@ National Academies of Sciences, Engineering, and Medicine. **The Comprehensive A
 - **Supports the claim:** NASEM evaluation reaffirming medical necessity and effectiveness of ABA for military-connected ASD; gated to TRICARE/ChampVA patients because that is where the rebuttal value sits.
 - **Verified:** title, publisher, year, and DOI confirmed on the National Academies publication page (nationalacademies.org/publications/29139) on 2026-10-31 (Claude session). The page's summary is consistent with the claim: it finds ABA meets the Department of Defense's own standard for reliable medical evidence and recommends ABA be authorized as a TRICARE Basic benefit. Not a PubMed-indexed source. Maintainer initials pending.
 
-### `[aap-2025-asd]` — AAP 2025 ASD timing-based urgency (needs verification)
+### `[aap-2025-asd]` — retired 2026-12-07
 
-Referenced in an inline comment as `AAP-2025` ([autism-ap-builder.html:3660](../autism-ap-builder.html#L3660)). **Full bibliographic details have not been entered into the tool** — the comment refers to clinical-experience-based timing-urgency differentiation said to be aligned with AAP 2025. Confirm whether this is the same as `[hyman-2020]` (the most recent AAP CPG) or a newer 2025 statement before quoting in any external letter.
-
-- **Used for:** rationale comment only; no patient-facing output.
-- **Supports the claim:** unclear — pending maintainer verification.
-- **Likely identity (2026-10-31 PubMed pass):** possibly `[rodan-2025]`, but this is an inference from location, not a match. The comment sits inside the genetics-referral block, and Rodan is the 2025 AAP report the tool already cites for genetic evaluation. Rodan's abstract does not mention regression, and its full text is not in PubMed Central, so whether it discusses regression at all was not checked. One narrow PubMed search (AAP-authored *Pediatrics* items with "autism" or "regression" in the title) found no 2025 statement; that does not rule one out. If the maintainer confirms, re-point the comment to `[rodan-2025]` and retire this entry.
-- **Verified:** **needs verification**
+This handle stood for an unidentified "AAP-2025" named in one code comment about regression timing. No 2025 AAP autism statement on regression was found. The comment now cites `[hyman-2020]`, whose full text was read and which AAP reaffirmed in October 2025: that reaffirmation is the most likely origin of the "2025". The report defines atypical regression but does not distinguish ongoing from distant regression, which is what the comment says. Do not reuse this handle.
 
 ---
 
@@ -442,7 +440,7 @@ Lipkin PH, Macias MM; Council on Children With Disabilities, Section on Developm
 
 - **Used for:** docs/branching-logic.md §13.6; the `sibling` row of `PCP_DEFS` (autism screening at the 18- and 24-month visits).
 - **Supports the claim:** Abstract states that children with a diagnosed developmental disorder are identified as having special health care needs "with initiation of chronic condition management in the pediatric medical home", and gives general developmental screening at 9, 18 and 30 months with autism screening at 18 and 24 months. This is the basis for placing ongoing care with primary care. It does not say that subspecialty follow-up is unnecessary; no guideline found does.
-- **Verified:** bibliographic details and the quoted abstract wording confirmed against PubMed PMID 31843861 on 2026-11-12 (Claude session). The corporate-author string was not returned by PubMed and should be checked on the article page. Maintainer initials pending.
+- **Verified:** bibliographic details and the quoted abstract wording confirmed against PubMed PMID 31843861 on 2026-11-12. The maintainer supplied the full PDF on 2026-12-07; the abstract wording above matches it, and the rest of the report was not needed for any printed statement. Maintainer initials pending.
 
 ### `[wolraich-2019]` — AAP clinical practice guideline for ADHD
 
@@ -503,13 +501,29 @@ Baum RA, Berman BD, Fussell JJ, et al. **Child health needs and the developmenta
 - **Supports the claim:** About 1.0 DBP subspecialist per 100,000 US children in 2023, projected to stay at 0.8 to 1.0 through 2040. Supports the premise that follow-up visits compete with new evaluations for a fixed supply. No study was found that tests whether handing stable patients back to primary care improves access or is safe; §13.6 says so.
 - **Verified:** bibliographic details confirmed against PubMed PMID 38300001 on 2026-11-12 (Claude session). PubMed returned no page or e-locator; **needs verification** on the article page before quoting outside this repo. Maintainer initials pending.
 
-### `[aap-mh-toolkit-2e]` — AAP Mental Health Toolkit, 2nd edition (needs verification)
+### `[aap-mh-toolkit-2e]` — AAP Mental Health Toolkit, 2nd edition
 
 American Academy of Pediatrics. **Addressing Mental Health Concerns in Pediatrics: A Practical Resource Toolkit for Clinicians, 2nd edition.**
 
 - **Used for:** docs/branching-logic.md §13.6. Named by the maintainer on 2026-11-12 as the source primary care can draw on for the mood and safety recheck, together with the NIMH ASQ toolkit.
-- **Supports the claim:** Not yet established. The maintainer's copy could not be read in the session that built the list (the folder was reachable but its files were not returned), so no wording in the `mood` row comes from it. The title above is from memory.
-- **Verified:** **needs verification**. Title, edition, year and publisher detail are unconfirmed; do not quote from this entry.
+- **Supports the claim:** No wording in the list comes from it. The council of 2026-11-13 read sections of the maintainer's copy (5.05 on suicidality, 5.24 on depressive symptoms) as context for the suicide line.
+- **Verified:** title, edition and copyright year confirmed on 2026-12-07 from the footer printed on the maintainer's own copy: "Addressing Mental Health Concerns in Pediatrics: A Practical Resource Toolkit for Clinicians, 2nd Edition. © 2021 American Academy of Pediatrics." Editors and ISBN were not read. Maintainer initials pending.
+
+### Sources for the "medical causes to watch" rows (added 2026-12-07)
+
+All were found or checked in Claude sessions on 2026-12-07; none carries the maintainer's initials yet. "Full text" and "abstract" say what was read.
+
+- **`[buie-2010]`** Buie T, Campbell DB, Fuchs GJ 3rd, et al. Evaluation, diagnosis, and treatment of gastrointestinal disorders in individuals with ASDs: a consensus report. *Pediatrics.* 2010;125 Suppl 1:S1-18. doi:10.1542/peds.2009-1878C (PMID 20048083). Abstract. Supports `painSource`: "problem behavior in patients with ASDs may be the primary or sole symptom of the underlying medical condition, including some gastrointestinal disorders."
+- **`[hauptman-2019]`** Hauptman M, Stierman B, Woolf AD. Children with autism spectrum disorder and lead poisoning: diagnostic challenges and management complexities. *Clin Pediatr (Phila).* 2019;58(6):605-612 (PMID 30938166; PMC6982422). Full text. Supports "yearly" in `pica`: children with ASD and continuing pica "should be tested with annual BLLs even into later childhood and adolescence." An expert review, not a society guideline.
+- **`[defrancesco-2025]`** DeFrancesco CJ, Kell D, Owens S, Grady M, Brown N. Scurvy as a cause of leg pain and limp in pediatric and adolescent patients. *J Pediatr Soc North Am.* 2025;10:100150. doi:10.1016/j.jposna.2024.100150 (PMID 40433577; PMC12088162). Full text. Supports the presenting signs in `diet`: ten patients, restrictive eating in all, autism in seven, limp or nonfocal pain the chief complaint in nine; "bleeding gums with brushing of the teeth" less often.
+- **`[ma-2016]`** Ma NS, Thompson C, Weston S. Brief report: scurvy as a manifestation of food selectivity in children with autism. *J Autism Dev Disord.* 2016;46(4):1464-1470. doi:10.1007/s10803-015-2660-x (PMID 26590972). Abstract. Seven children who "presented with limp", diets "devoid of fruits and vegetables".
+- **`[pan-2021]`** Pan T, Hennrikus EF, Hennrikus WL. Modern day scurvy in pediatric orthopaedics: a forgotten illness. *J Pediatr Orthop.* 2021;41(3):e279-e284 (PMID 33528119). Abstract. Nine patients, five autistic; refusal to bear weight most common; three with gingival bleeding.
+- **`[sharp-2020]`** Sharp WG, Berry RC, Burrell L, Scahill L, McElhanon BO. Scurvy as a sequela of avoidant-restrictive food intake disorder in autism: a systematic review. *J Dev Behav Pediatr.* 2020;41(5):397-405. doi:10.1097/DBP.0000000000000782 (PMID 32044868). Abstract. Twenty case reports, 24 children. Background for `diet`; no wording taken from it.
+- **`[skommer-2025]`** Skommer J, Gunesh K. Autism, menstruation and mental health: a scoping review and a call to action. *Front Glob Womens Health.* 2025;6:1531934. doi:10.3389/fgwh.2025.1531934 (PMID 40635787; PMC12237902). Full text (PDF supplied by the maintainer). Supports `cycle` weakly: case reports and surveys of premenstrual aggression, self-injury and behavior change, "particularly in autistic individuals with intellectual disability"; "Research on menstruation in autistic individuals presents mixed findings." The attending kept the row; the council advised dropping it.
+- **`[pringsheim-2011]`** Pringsheim T, Panagiotopoulos C, Davidson J, Ho J; CAMESA guideline group. Evidence-based recommendations for monitoring safety of second-generation antipsychotics in children and youth. *Paediatr Child Health.* 2011;16(9):581-589 (PMID 23115502; PMC3223902). Full text. Supports YEARLY lipids in `antipsychotic` (labs at baseline, 3, 6 and 12 months, then yearly in the authors' practice). Canadian. It differs from `[fl-bhc-2022]` Table 2, which repeats lipids every 5 years; the attending chose yearly on 2026-12-07.
+- **`[liu-2022]`** Liu X, Sun X, Sun C, et al. Prevalence of epilepsy in autism spectrum disorders: a systematic review and meta-analysis. *Autism.* 2022;26(1):33-50. doi:10.1177/13623613211045029 (PMID 34510916). Abstract. "About 1/10 autistic individuals also had epilepsy." Considered for `seizures` and deliberately NOT printed: the figure pools adults and is prevalence, not lifetime risk.
+- **Considered and not used:** Sharp 2013 (nutrient intake; doi:10.1007/s10803-013-1771-5, abstract), Wu 2023 (eye findings; doi:10.1002/aur.3019, abstract) and the AAO Pediatric Eye Evaluations Preferred Practice Pattern (PMC10680450, full text) informed the council, which dropped the nutrient sentence and the vision row. Correll 2009 (doi:10.1001/jama.2009.1549, full text) argues for monitoring more often than yearly.
+- **`[fl-bhc-2022]`, Table 2** (see §5) is the source for the rest of the `antipsychotic` schedule; it was read in full on 2026-12-07, with the table checked against the PDF page image.
 
 ### `[nimh-asq-toolkit]` — NIMH Ask Suicide-Screening Questions toolkit, outpatient pathway
 

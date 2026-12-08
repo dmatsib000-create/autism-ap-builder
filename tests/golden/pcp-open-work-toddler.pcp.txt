@@ -1,11 +1,14 @@
 RECOMMENDATIONS FOR PRIMARY CARE from Developmental-Behavioral Pediatrics (DBP)
 
 DBP follow-up:
-  • We will see the child again in 3 months to complete the autism diagnostic evaluation. We will send the follow-up plan in that visit's note.
+  • We will see the child again in 3 months to complete the autism diagnostic evaluation and will send our recommendations with that visit's note.
 
-Actions:
-  • PCP (next visit): Ask whether speech-language therapy and parent-child interaction therapy (PCIT) have started. If not, ask where the family is on each waitlist. The insurance case manager can find in-network providers, and families often have to call a waitlist more than once. We placed every referral. Some insurance plans want the referral to come from primary care; if so, please re-send it.
-  • PCP and family (now): Check that the Florida Early Steps (Part C) referral was sent. Early Steps has to find the child eligible before the third birthday, so it cannot wait.
+Next steps:
+  • At the next visit: Please check whether speech-language therapy and parent-child interaction therapy (PCIT) have started, and if not, where the family stands on each waitlist. Families often need to call a waitlist more than once, and the insurance case manager can help find in-network providers. We have placed each referral; if the family's plan requires it to come from primary care, please re-send it.
+  • Now: Please confirm that the Florida Early Steps (Part C) referral was sent. Eligibility has to be established before the third birthday, so this is time sensitive.
 
-Urgent, or for another service:
-  • The child loses language, social, or motor skills they already had: refer to pediatric neurology.
+Ongoing primary care:
+  • Behavior change: Because the child cannot easily tell you about pain, new self-injury, aggression, or disrupted sleep is a reason to examine for a source, including constipation or reflux, dental pain, or an ear infection.
+
+Urgent concerns and other services:
+  • Loss of language, social, or motor skills the child already had: please refer to pediatric neurology.

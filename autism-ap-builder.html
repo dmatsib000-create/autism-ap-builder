@@ -1735,7 +1735,11 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
         </div>
         <div class="field-hint" style="margin:5px 0 0;">Choosing a plan finishes the primary care list and adds it to the note. With "No routine DBP follow-up", anything in the form that still needs this clinic (testing to finish, forms to review) is named as the one reason to return.</div>
         <label class="cb-row" style="margin:8px 0 0"><input type="checkbox" id="rxStartedTodayCb"> Medication started or dose changed today</label>
-        <div class="field-hint" style="margin:2px 0 0 22px;">For ADHD, anxiety, depression or OCD medication in the plan. This clinic adjusts the dose until it is stable, so the list keeps one return visit for that instead of handing the child back now.</div>
+        <div class="field-hint" style="margin:2px 0 0 22px;">For ADHD, anxiety, depression or OCD medication in the plan, or an antipsychotic. This clinic adjusts the dose until it is stable, so the list keeps one return visit for that instead of handing the child back now.</div>
+        <label class="cb-row" style="margin:8px 0 0"><input type="checkbox" id="antipsychoticRxCb"> On antipsychotic medication</label>
+        <div class="field-hint" style="margin:2px 0 0 22px;">Adds the monitoring line to the primary care list: weight and BMI, abnormal movements, signs of high prolactin, and yearly blood pressure, glucose and lipids.</div>
+        <label class="cb-row" style="margin:8px 0 0"><input type="checkbox" id="menstruatesCb"> Patient menstruates</label>
+        <div class="field-hint" style="margin:2px 0 0 22px;">Adds a line asking primary care to consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.</div>
       </div>
       <div class="field-group">
         <span class="field-label">Return to Clinic <span style="font-weight:400;color:var(--gray-400);text-transform:none;letter-spacing:0">(optional)</span></span>
@@ -1744,7 +1748,7 @@ body.reviewer-eye .pcp-ctl,body.reviewer-eye .pcp-status,body.reviewer-eye .pcp-
       <div class="field-group">
         <span class="field-label">Your own lines for primary care <span style="font-weight:400;color:var(--gray-400);text-transform:none;letter-spacing:0">(optional)</span></span>
         <div class="field-hint" style="margin:2px 0 4px;">One recommendation per line. They print after the generated actions, exactly as typed, and are not saved in a selections string.</div>
-        <textarea class="strengths-area" id="pcpExtraField" aria-label="Your own recommendations for primary care" rows="3" placeholder="PCP (next visit): recheck weight after the medication change"></textarea>
+        <textarea class="strengths-area" id="pcpExtraField" aria-label="Your own recommendations for primary care" rows="3" placeholder="At the next visit: please recheck weight after the medication change"></textarea>
         <span class="phi-hint">PHI-free zone: no names, MRNs, dates, or result values. Avoid curly braces { }, which Epic treats as fill-in stops.</span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -1944,6 +1948,12 @@ function initialState(){ return {
   // A medication was started or its dose changed at this visit. The note's medication blocks
   // say this clinic adjusts the dose until stable, so that titration is open work (pcpCtx).
   rxStartedToday:false,
+  // On an antipsychotic (risperidone or aripiprazole class). Adds the monitoring row to the
+  // primary care list; the note itself prints no antipsychotic block.
+  antipsychoticRx:false,
+  // The patient menstruates. The only gate for the list's menstrual-cycle row: the tool
+  // records no sex, and a pronoun is a poor stand-in for it.
+  menstruates:false,
   // Why psychiatry is involved (see rulePsychiatry). Any entry turns the referral on.
   psychReasons:new Set(),
   specifiers:new Set(),
@@ -3959,6 +3969,21 @@ function generateNote() {
     L.push('');
   }
 
+  // The primary care list hands antipsychotic monitoring to the PCP, and the PCP reads the
+  // list in this note, so the note must record the medication behind that line. Same shape
+  // as the other medication blocks: no drug name and no dose, only brace stops. The schedule
+  // restates the list's (Florida Table 2, with yearly lipids by the attending's decision).
+  if(S.antipsychoticRx){
+    L.push(n+++'. ANTIPSYCHOTIC MEDICATION');
+    L.push('Antipsychotic medication is prescribed for {indication, for example irritability or aggression}. Behavioral strategies continue alongside it.');
+    L.push('  • '+RX_FILL);
+    L.push('  • '+RX_DOSE_SOURCE);
+    L.push('  • Baseline weight, height, BMI percentile, blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids: {obtained / ordered today}.');
+    L.push('  • Monitoring: weight and BMI percentile, abnormal movements, and signs of high prolactin at each visit; blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids at 12 weeks and then yearly.');
+    L.push('  • '+rxOwner('This clinic adjusts the dose until it is stable; primary care then continues the medication and its monitoring. Return to this clinic if the behavior is not improving, or if the medication is not tolerated.'));
+    L.push('');
+  }
+
   // Medical referrals
   const hA=referralIncluded('audiology'),hG=referralIncluded('genetics'),
     hN=referralIncluded('neurology'),hQ=referralIncluded('qbtest'),
@@ -3997,8 +4022,9 @@ function generateNote() {
       else if(S.dysmorphism === 'suspected') gxParts.push('features suggestive of possible dysmorphology pending formal evaluation');
       if(S.congenitalAnomalies) gxParts.push('congenital anomalies on physical examination');
       if(S.prenatalAlcohol||S.fasdFeatures) gxParts.push('a clinical picture concerning for fetal alcohol spectrum disorder');
-      // Timing-based urgency differentiation is clinical-experience-based; AAP-2025
-      // does not explicitly differentiate ongoing vs distant regression. Default
+      // Timing-based urgency differentiation is clinical-experience-based; the AAP autism
+      // report [hyman-2020] defines atypical regression (after age 2, motor loss, or
+      // repeated loss) but does not differentiate ongoing from distant regression. Default
       // (empty timing) routes to the conservative-urgent prose variant.
       if(S.developmentalRegression){
         if(S.regressionTiming === 'ongoing') gxParts.push('active developmental regression (urgent referral indicated; rule out neurodegenerative, epileptic, and metabolic etiologies)');
@@ -4240,7 +4266,7 @@ function generateNote() {
     if(S.ag.has('sleep_hygiene')) L.push('  • Sleep Hygiene: Consistent schedule, screen-free hour before bed, dark/cool environment, visual bedtime routine.');
     if(S.ag.has('nutrition')) L.push('  • Nutrition/Feeding: Many children with ASD have sensory-based food selectivity. Strategies: reduce mealtime pressure; offer familiar and novel foods together without requiring tasting; allow food exploration at the child\'s pace. Food chaining (systematic, therapist-guided expansion of food acceptance through a sensory hierarchy) is the primary evidence-based approach — families should implement food chaining only under guidance from an SLP or OT with feeding training, not independently. SLP/OT feeding referral is recommended when the child accepts a narrow range of foods or refuses whole food groups, when nutritional adequacy or growth is in question, or when mealtime distress is affecting family functioning — early referral produces better outcomes than waiting for severity to escalate. Multivitamin recommended if diet is nutritionally restricted.');
     if(S.ag.has('advocacy')) L.push('  • Educational Rights/Advocacy: IDEA rights, Section 504, and special ed advocacy resources provided.');
-    if(S.ag.has('transition')) L.push('  • Transition Planning: Begin by age 14–16. Domains: vocational, post-secondary education, independent living, healthcare transition, guardianship, SSI, ABLE accounts.');
+    if(S.ag.has('transition')) L.push('  • Transition Planning: Health care transition planning should start around ages 12 to 14; school transition planning starts at age 14 (AAP 2020). Domains: vocational, post-secondary education, independent living, healthcare transition, guardianship, SSI, ABLE accounts.');
     if(S.ag.has('puberty')) L.push('  • Puberty/Sexuality/Body Safety: Age-appropriate guidance on puberty, consent, body privacy, and online safety.');
     if(S.ag.has('driving')) L.push('  • Driving: Neuropsychological assessment of attention/executive function to inform readiness. Specialized driver rehabilitation programs available.');
     if(S.ag.has('self_advocacy')) L.push('  • Self-Advocacy: Encourage self-understanding and participation in treatment decisions. ASAN (autisticadvocacy.org).');
@@ -4828,7 +4854,7 @@ function generateRichHTML(isPreview=false) {
     if(!isPreview) return e(s);
     return e(s).replace(/https?:\/\/[^\s<>"]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="color:#2563eb;word-break:break-all">${u}</a>`);
   };
-  // The primary care list's group labels ("Actions:", "Re-refer to DBP if:") are its only
+  // The primary care list's group labels ("Next steps:", "Please re-refer to DBP if:") are its only
   // structure, and the PCP reads the list in this pasted note; bold them as the tab does.
   const pcpLabels=new Set(pcpInNoteActive()?pcpSections().map(s=>s.label):[]);
   lines.forEach(line=>{
@@ -4969,15 +4995,18 @@ function pcpCtx(){
   // (maintainer decision, 2026-11-12). Counted only while a medication block prints; a stable dose is
   // still the PCP's (the "adhd" manage row).
   const psychRx=hasConfirmedADHD()&&inPlan('adhd_combined','adhd_inattentive','adhd_hyperactive')||inPlan('anxiety','depression','ocd');
-  if(S.rxStartedToday&&psychRx) open.push('adjust the medication started or changed today until the dose is stable');
+  if(S.rxStartedToday&&(psychRx||S.antipsychoticRx)) open.push('adjust the medication started or changed today until the dose is stable');
   // Not in this list on purpose (attending decisions, 2026-11-12): the sleep recheck, the
   // mood and safety recheck after a depression plan, constipation, growth checks, and ADHD
   // medication at a stable dose are handed to primary care.
   const depression=inPlan('depression'), anxiety=inPlan('anxiety');
+  // Facts behind the "medical causes to watch" rows (council and attending, 2026-12-07).
+  const lowSpeech=S.langLevel==='nonverbal'||S.langLevel==='singleWord';
+  const idOrGdd=['withID','withSuspectedID','withGDD','withSuspectedGDD'].some(k=>S.specifiers.has(k));
   return {inPlan,therapies,referrals,open,gf:gaitFindings(),who:isTeenPlus()?'patient':'child',
     // The diagnostic evaluation is never handed back unfinished (attending, 2026-11-13).
     evalOpen:S.diagStatus==='suspected'||S.diagStatus==='ruleOut',
-    depression,anxiety,psychRef:referralIncluded('psychiatry'),
+    depression,anxiety,psychRef:referralIncluded('psychiatry'),lowSpeech,idOrGdd,
     // The mood recheck names the PCP as owner, so it exists only once the hand-back is chosen.
     moodRow:depression&&S.dbpFollowUp==='pcp',
     psychRx,
@@ -4988,97 +5017,151 @@ function pcpCtx(){
     adhdRx:hasConfirmedADHD()&&inPlan('adhd_combined','adhd_inattentive','adhd_hyperactive')};
 }
 const PCP_GROUPS=[
-  ['act',()=>'Actions:'],
-  ['manage',()=>S.dbpFollowUp==='dbp'?'Primary care manages between DBP visits:':'Primary care manages:'],
+  ['act',()=>'Next steps:'],
+  ['manage',()=>S.dbpFollowUp==='dbp'?'Ongoing primary care between DBP visits:':'Ongoing primary care:'],
   // While a return visit is still expected these are reasons to call sooner, not to re-refer.
-  ['refer',c=>pcpReturnExpected(c)?'Contact DBP before the return visit if:':'Re-refer to DBP if:'],
+  ['refer',c=>pcpReturnExpected(c)?'Please contact us before the return visit if:':'Please re-refer to DBP if:'],
   // Not every line here is a referral (same-day evaluation, crisis care), hence the heading.
-  ['other',()=>'Urgent, or for another service:'],
+  ['other',()=>'Urgent concerns and other services:'],
 ];
 function pcpReturnExpected(c){ return S.dbpFollowUp==='dbp'||(S.dbpFollowUp==='pcp'&&(rtcVisitPlanned()||c.open.length>0)); }
 // This clinic places every referral itself; some plans still want it sent from the PCP
 // (attending, 2026-11-13).
-const PCP_RESEND=' We placed every referral. Some insurance plans want the referral to come from primary care; if so, please re-send it.';
+const PCP_RESEND=' We have placed each referral; if the family\'s plan requires it to come from primary care, please re-send it.';
+// `owner` records who is responsible and is not printed for the PCP's own rows: the list is
+// addressed to the PCP, so each action leads with its timing (`lead`). Family rows name the
+// family in the sentence itself, and this clinic's own rows lead with "From our clinic".
 const PCP_DEFS=[
-  {id:'therapyStart',group:'act',owner:'PCP',when:'next visit',
+  {id:'therapyStart',group:'act',owner:'PCP',lead:'At the next visit',
     on:c=>c.therapies.length>0,
-    text:c=>'Ask whether '+andList(c.therapies.map(k=>PCP_THERAPY_NAMES[k]))+' '+(c.therapies.length>1?'have':'has')+' started. If not, ask where the family is on '+(c.therapies.length>1?'each waitlist':'the waitlist')+'. The insurance case manager can find in-network providers, and families often have to call a waitlist more than once.'+(c.referrals.length?'':PCP_RESEND)},
-  {id:'referrals',group:'act',owner:'PCP',when:'next visit',
+    text:c=>'Please check whether '+andList(c.therapies.map(k=>PCP_THERAPY_NAMES[k]))+' '+(c.therapies.length>1?'have':'has')+' started, and if not, where the family stands on '+(c.therapies.length>1?'each waitlist':'the waitlist')+'. Families often need to call a waitlist more than once, and the insurance case manager can help find in-network providers.'+(c.referrals.length?'':PCP_RESEND)},
+  {id:'referrals',group:'act',owner:'PCP',lead:'At the next visit',
     on:c=>c.referrals.length>0,
-    text:c=>'Check that '+(c.referrals.length>1?'these referrals are':'this referral is')+' scheduled or done: '+andList(c.referrals)+'.'+PCP_RESEND
-      +(c.genetics?' You do not need to order genetic testing: clinical genetics orders it and follows up the results.':'')
-      +(c.urgentNeuro?' The neurology referral is urgent because skills are being lost now.':'')},
-  {id:'earlySteps',group:'act',owner:'PCP and family',when:'now',
+    text:c=>'Please confirm that the '+(c.referrals.length>1?'referrals':'referral')+' to '+andList(c.referrals)+' '+(c.referrals.length>1?'have':'has')+' been scheduled or completed.'+PCP_RESEND
+      +(c.genetics?' Clinical genetics will order and follow up the genetic testing, so no testing is needed from your office.':'')
+      +(c.urgentNeuro?' The neurology referral is urgent given the ongoing loss of skills.':'')},
+  {id:'earlySteps',group:'act',owner:'PCP and family',lead:'Now',
     on:()=>referralIncluded('earlySteps'),
-    text:()=>'Check that the Florida Early Steps (Part C) referral was sent. Early Steps has to find the child eligible before the third birthday, so it cannot wait.'},
-  {id:'fdlrs',group:'act',owner:'Family',when:'now',
+    text:()=>'Please confirm that the Florida Early Steps (Part C) referral was sent. Eligibility has to be established before the third birthday, so this is time sensitive.'},
+  {id:'fdlrs',group:'act',owner:'Family',
     on:()=>referralIncluded('fdlrs'),
-    text:()=>'Call FDLRS Child Find to ask for a preschool evaluation and IEP planning through the school district.'},
-  {id:'schoolEval',group:'act',owner:'Family',when:'now',
+    text:()=>'The family should call FDLRS Child Find to request a preschool evaluation and IEP planning through the school district.'},
+  {id:'schoolEval',group:'act',owner:'Family',
     on:()=>isPartBAge()&&(S.schoolDoc==='iep_needed'||(S.schoolDoc==='neither'&&!['privateNoIEP','privateWithIEP'].includes(S.schoolPlacement))),
-    text:()=>'Ask the school district in writing for a special education evaluation.'+(S.schoolDoc==='iep_needed'?' Once the family signs consent, the district has 60 days to evaluate.':'')},
+    text:()=>'The family should request a special education evaluation from the school district in writing.'+(S.schoolDoc==='iep_needed'?' Once they sign consent, the district has 60 days to complete it.':'')},
   // The two rechecks that carry a clock are actions, so the PCP finds them where tasks are
   // looked for. The sleep clock comes from the note's own sleep-disorder plan, so a sleep
   // concern that is not a problem in the plan stays under "manage" with no clock.
-  {id:'sleepRecheck',group:'act',owner:'PCP',when:'in 4 to 6 weeks',
+  {id:'sleepRecheck',group:'act',owner:'PCP',lead:'In 4 to 6 weeks',
     on:c=>c.sleepInPlan,
-    text:()=>'Ask how sleep is going. Keep the behavioral sleep plan going, with melatonin at the dose in our plan.'+(referralIncluded('sleep_ref')?'':' If snoring, pauses in breathing, or restless sleep appear, order a sleep study.')},
+    text:()=>'Please check in on sleep. We recommend continuing the behavioral sleep plan with melatonin at the dose in our plan'+(referralIncluded('sleep_ref')?'.':', and a sleep study if snoring, pauses in breathing, or restless sleep develop.')},
   // The screen is the NIMH ASQ, validated in primary care and outpatient specialty clinics
   // from age 10 [aguinaldo-2021] [horowitz-2012]. What follows a positive screen is the NIMH
   // outpatient pathway [nimh-asq-toolkit]; the triage itself is stated once, in tSuicide.
-  {id:'mood',group:'act',owner:'PCP',when:'in 4 to 6 weeks, sooner if mood worsens',
+  {id:'mood',group:'act',owner:'PCP',lead:'In 4 to 6 weeks, sooner if mood worsens',
     on:c=>c.moodRow,
-    text:c=>'Recheck mood and safety with the ASQ (Ask Suicide-Screening Questions). NIMH made this screen for medical clinics; the free NIMH ASQ toolkit (search "NIMH ASQ toolkit") has the questions, a script, and a worksheet for each step.'
-      +'\n1. For a patient 10 or older, ask the 4 yes/no questions, ideally with the parent out of the room. It takes about 20 seconds.'
-      +'\n2. If every answer is no, the screen is negative. Still act on your own concern or the caregiver\'s; a negative screen does not outweigh it.'
-      +'\n3. If any answer is yes, do the Brief Suicide Safety Assessment (BSSA) before the patient leaves. It takes about 10 to 15 minutes, and the toolkit worksheet walks you through it. Then follow "If suicidal thoughts come up" under "Urgent, or for another service".'
-      +'\nFor a younger child, or one who does not use speech to answer, ask about safety in plain, concrete words, in the way the child communicates, and ask the caregiver what has changed.'
-      +(c.psychRef?'\nDo this recheck even if the psychiatry visit has not happened yet.':'')},
+    text:c=>'Please recheck mood and safety with the ASQ (Ask Suicide-Screening Questions), which NIMH developed for medical settings; the free NIMH ASQ toolkit (search "NIMH ASQ toolkit") has the questions, a script, and a worksheet for each step.'
+      +'\n1. For patients 10 and older, ask the 4 yes/no questions, ideally with the parent out of the room; it takes about 20 seconds.'
+      // Two sentences on purpose: acting on concern despite a negative screen is an
+      // instruction (council psychiatrist, 2026-11-13), not an aside.
+      +'\n2. If every answer is no, the screen is negative. Please still act on your own concern or the caregiver\'s.'
+      +'\n3. If any answer is yes, please complete the Brief Suicide Safety Assessment (BSSA) before the patient leaves; it takes about 10 to 15 minutes with the toolkit worksheet. Then follow "If suicidal thoughts come up" under "Urgent concerns and other services".'
+      +'\nFor a younger child, or one who does not answer in speech, we suggest asking about safety in plain, concrete terms suited to how the child communicates, and asking the caregiver what has changed.'
+      +(c.psychRef?'\nPlease do this recheck even if the psychiatry visit has not happened yet.':'')},
   // id kept from when this was a re-referral trigger (ids are saved values). "Repeated" for
   // a child already tested, "completed" where delay is only suspected and may never have been.
-  {id:'tGdd',group:'act',owner:'PCP',when:'at school entry',
+  {id:'tGdd',group:'act',owner:'PCP',lead:'At school entry',
     on:()=>S.specifiers.has('withGDD')||S.specifiers.has('withSuspectedGDD'),
-    text:()=>'Global developmental delay is a provisional diagnosis, so it needs retesting. Check that the school has '+(S.specifiers.has('withGDD')?'repeated':'completed')+' cognitive and adaptive testing; if not, re-refer to DBP.'},
+    text:()=>'Because global developmental delay is a provisional diagnosis, please confirm that the school has '+(S.specifiers.has('withGDD')?'repeated':'completed')+' cognitive and adaptive testing, and re-refer to us if it has not.'},
   // Printed only where the note itself sends the recheck to primary care: no return visit
   // typed, and DBP follow-up not continuing (the note then leaves the owner as a fill-in).
-  {id:'gaitRecheck',group:'act',owner:'PCP',when:'next well visit, no later than 12 months',
+  {id:'gaitRecheck',group:'act',owner:'PCP',lead:'At the next well visit, no later than 12 months',
     keep:c=>c.gf.observeOnly&&S.dbpFollowUp!=='dbp',
     on:c=>c.gf.observeOnly&&S.dbpFollowUp!=='dbp'&&!rtcVisitPlanned(),
-    text:()=>'Check how far the ankle bends up, with the knee straight and with it bent, and watch the child walk. Refer to physical therapy if the ankle no longer reaches neutral with the knee straight, or if pain, falls, or trouble with daily activities develop.'},
-  {id:'eeg',group:'act',owner:'DBP',
+    text:()=>'Please recheck how far the ankle bends up, with the knee straight and with it bent, and watch the child walk. We recommend a physical therapy referral if the ankle no longer reaches neutral with the knee straight, or if pain, falls, or trouble with daily activities develop.'},
+  {id:'eeg',group:'act',owner:'DBP',lead:'From our clinic',
     on:()=>referralIncluded('eeg'),
-    text:()=>'We will review the EEG ordered at this visit and refer to pediatric neurology if it is abnormal. Nothing is needed from you.'},
-  {id:'labs',group:'act',owner:'DBP',
+    text:()=>'We will follow up the EEG ordered at this visit and refer to pediatric neurology if it is abnormal; no action is needed from your office.'},
+  {id:'labs',group:'act',owner:'DBP',lead:'From our clinic',
     keep:()=>true,
     on:()=>!!S.labsOrdered.trim(),
-    text:()=>'We will review the labs and studies ordered at this visit and act on the results. Nothing is needed from you.'},
-  {id:'sibling',group:'act',owner:'PCP',when:'well visits',
+    text:()=>'We will follow up the labs and studies ordered at this visit and act on the results; no action is needed from your office.'},
+  {id:'sibling',group:'act',owner:'PCP',lead:'At well visits',
     on:()=>S.ag.has('sibling'),
-    text:()=>'Autism is more likely in younger siblings. Screen them for autism at the 18- and 24-month visits, and refer early for any concern.'},
-  {id:'transition',group:'act',owner:'PCP',when:()=>isTeenPlus()?'now':'starting in early adolescence',
+    text:()=>'Younger siblings are at higher risk for autism, so we recommend autism screening at their 18- and 24-month visits and early referral for any concern.'},
+  {id:'transition',group:'act',owner:'PCP',lead:()=>isTeenPlus()?'Now':'Starting in early adolescence',
     on:()=>S.ag.has('transition'),
-    text:()=>'Start planning the move to adult health care with the family: adult doctors, support for decision-making, and benefits.'},
-  {id:'safety',group:'act',owner:'PCP',when:'well visits',
+    text:()=>'Please begin planning the move to adult health care with the family, including adult doctors, support for decision-making, and benefits.'},
+  {id:'safety',group:'act',owner:'PCP',lead:'At well visits',
     on:()=>S.safety.has('elopement_counsel')||S.safety.has('water_counsel'),
-    text:()=>'Ask the family how their '+andList([S.safety.has('elopement_counsel')&&'wandering',S.safety.has('water_counsel')&&'water-safety'].filter(Boolean))+' precautions are working.'},
+    text:()=>'We counseled the family on '+andList([S.safety.has('elopement_counsel')&&'wandering',S.safety.has('water_counsel')&&'water safety'].filter(Boolean))+'; please ask how those precautions are working.'},
 
   {id:'sleep',group:'manage',
     on:c=>c.sleep&&!c.sleepInPlan,
-    text:()=>'Sleep: Keep the behavioral sleep plan going. Low-dose melatonin can be added alongside it.'},
+    text:()=>'Sleep: We recommend continuing the behavioral sleep plan; low-dose melatonin can be added alongside it.'},
   {id:'gi',group:'manage',
     on:c=>c.inPlan('gi'),
-    text:()=>'GI symptoms: Treat constipation with polyethylene glycol dosed by weight. In this child, a change in behavior or sleep may be the only sign of abdominal pain.'},
+    text:()=>'GI symptoms: Constipation can be managed with polyethylene glycol dosed by weight. In this child, a change in behavior or sleep may be the only sign of abdominal pain.'},
   {id:'growth',group:'manage',
     on:c=>c.feedingDx||c.feedingSuspected,
     text:c=>c.feedingDx
-      ?'Feeding and growth: Check weight, height, and BMI at every visit. Contact the feeding team or GI if weight drops, or if weight or BMI falls across percentile lines.'
-      :'Feeding and growth: While the feeding evaluation is pending, check weight and height at the next visit. If growth falters, escalate urgently.'},
+      ?'Feeding and growth: Please check weight, height, and BMI at each visit, and contact the feeding team or GI if weight drops or weight or BMI falls across percentile lines.'
+      :'Feeding and growth: While the feeding evaluation is pending, please check weight and height at the next visit, and escalate urgently if growth falters.'},
   // This clinic adjusts the dose until it is stable (attending, 2026-11-13). The tool cannot
   // know whether that has happened, so the start of primary care prescribing is a fill-in.
   {id:'adhd',group:'manage',
     on:c=>c.adhdRx,
-    text:()=>'ADHD medication: We adjust the dose until it is stable. You take over prescribing from {now, or the date DBP confirms a stable dose}. At each medication visit, check height, weight, blood pressure, heart rate, sleep, appetite, and mood or irritability.'
-      +(S.diagStatus==='confirmed'?' Children with autism get more stimulant side effects than children with ADHD alone, so make any later dose change slowly.':'')},
+    text:()=>'ADHD medication: We will adjust the dose until it is stable and would appreciate your taking over prescribing from {now, or the date DBP confirms a stable dose}. At each medication visit we recommend checking height, weight, blood pressure, heart rate, sleep, appetite, and mood or irritability.'
+      +(S.diagStatus==='confirmed'?' Children with autism have more stimulant side effects than children with ADHD alone, so later dose changes are best made slowly.':'')},
+
+  // ── Medical causes to watch between DBP visits (council and attending, 2026-12-07) ──
+  // Each prints on a selection that says something about this child; none prints for every
+  // child with autism (all four council voices rejected that). Wording is held to its
+  // source and prints no prevalence figure. All need a diagnosis status, so none prints from
+  // a half-filled form: docs/branching-logic.md §13.6, references.md §11.
+  // PCP takes over once the dose is stable (attending, 2026-12-07). Weight, blood pressure,
+  // glucose or A1c, movement and prolactin surveillance follow the Florida guideline's
+  // Table 2 [fl-bhc-2022]; YEARLY lipids are the attending's decision and follow
+  // [pringsheim-2011], where the Florida table says every 5 years. Baseline tests are ours.
+  {id:'antipsychotic',group:'manage',
+    on:()=>S.antipsychoticRx&&!!S.diagStatus,
+    text:()=>'Antipsychotic medication: We will adjust the dose until it is stable and would appreciate your taking over prescribing and monitoring from {now, or the date DBP confirms a stable dose}. Please check weight and BMI percentile at each visit, at least every 3 months, and watch for abnormal movements and for signs of high prolactin (breast enlargement, nipple discharge, or irregular periods). After our baseline tests, we recommend blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids at 12 weeks and then yearly.'},
+  // Only for a child with little or no speech: the opening clause is untrue for a child who
+  // can report pain. Sources of pain are the AAP report's own examples [hyman-2020].
+  {id:'painSource',group:'manage',
+    on:c=>c.lowSpeech&&!!S.diagStatus,
+    text:c=>'Behavior change: Because the '+c.who+' cannot easily tell you about pain, new self-injury, aggression, or disrupted sleep is a reason to examine for a source, including constipation or reflux, dental pain, or an ear infection.'},
+  // The attending kept this row against the council's advice to drop it (2026-12-07). The
+  // evidence is case reports and surveys [skommer-2025], so it is worded as something to
+  // consider. Its only gate is the "Patient menstruates" box (attending, 2026-12-08): an
+  // earlier pronoun rule was wrong both ways ("they" can be a boy; a trans boy using "he"
+  // got no row), and the box prints nothing by default.
+  {id:'cycle',group:'manage',
+    on:()=>S.menstruates&&!!S.diagStatus,
+    text:()=>'Menstrual cycle: Please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.'},
+  // Presenting signs are from full-text case series [defrancesco-2025]; gum bleeding is real
+  // but less often first, hence "sometimes".
+  {id:'diet',group:'manage',
+    on:c=>!!S.diagStatus&&(c.feedingDx||c.feedingSuspected||S.feeding),
+    text:()=>'Restricted diet: Please take a diet history at each health supervision visit, including fruit and vegetable intake. Scurvy has been reported in '+(S.diagStatus==='ruleOut'?'children':'autistic children')+' with very limited diets and can present with a limp, leg pain, or refusal to walk, sometimes with bleeding gums.'},
+  // The PCP orders lead and iron at follow-up; this clinic may order the first tests when
+  // risk is high (attending, 2026-12-07), so the row must not cause a second blood draw.
+  // "Yearly" is [hauptman-2019]; the test names are examples, not a guideline's.
+  {id:'pica',group:'manage',
+    on:()=>!!S.diagStatus&&S.needsBehavior.has('pica'),
+    text:()=>'Pica: Please check a blood lead level and screen for iron deficiency (for example, CBC and ferritin) unless they were ordered at our visit or a result is already on file, and repeat the lead level yearly while pica continues.'},
+  // Only with an intellectual disability or global delay specifier: the AAP report says
+  // seizure risk may not be raised without intellectual disability [hyman-2020]. Skipped
+  // when neurology or an EEG is already in the list. The example signs are clinic wording.
+  {id:'seizures',group:'manage',
+    on:c=>c.idOrGdd&&S.diagStatus==='confirmed'&&!referralIncluded('neurology')&&!referralIncluded('eeg'),
+    text:()=>'Seizures: The risk is higher in autistic children, mainly those with intellectual disability, and seizures often begin in early childhood or adolescence. If you are concerned about possible seizures, such as staring spells, unexplained falls, or events in sleep, please consult pediatric neurology.'},
+  // The tool refers young children with a speech concern to audiology itself (ruleAudiology);
+  // for a school-age or older child with delayed language nothing does, so the row covers
+  // that gap. It cannot know whether a hearing test was ever done, hence "if".
+  {id:'hearing',group:'manage',
+    on:()=>!!S.diagStatus&&isSchoolAgePlus()&&['nonverbal','singleWord','phrase','simpleSentence'].includes(S.langLevel)&&!referralIncluded('audiology'),
+    text:c=>'Hearing: If the '+c.who+' has not had a formal hearing test, or if speech stalls or regresses, please refer to audiology.'},
 
   {id:'tNewConcern',group:'refer',
     on:()=>S.diagStatus==='confirmed',
@@ -5122,15 +5205,15 @@ const PCP_DEFS=[
   // guideline sources name neurology as the destination too).
   {id:'tRegress',group:'other',
     on:()=>!!S.diagStatus,
-    text:c=>(S.developmentalRegression?'More language, social, or motor skills are lost: ':'The '+c.who+' loses language, social, or motor skills they already had: ')
-      +(referralIncluded('neurology')?'tell pediatric neurology promptly.':'refer to pediatric neurology.')},
+    text:c=>(S.developmentalRegression?'Further loss of language, social, or motor skills: ':'Loss of language, social, or motor skills the '+c.who+' already had: ')
+      +(referralIncluded('neurology')?'please let pediatric neurology know promptly.':'please refer to pediatric neurology.')},
   {id:'tCatatonia',group:'other',
     on:()=>S.comorbid.has('catatonia_history'),
     text:()=>'New slowing, freezing, posturing, or loss of speech (possible catatonia): contact psychiatry the same day.'},
 ];
 // The follow-up lines are the rows that cannot be left out: the list must always say
 // whether this clinic expects to see the child again, and how to come back. It is a mix on purpose. The standing
-// wording ("No routine DBP follow-up is planned") is what the clinician chose, and any
+// wording ("We have not scheduled routine DBP follow-up") is what the clinician chose, and any
 // selection that leaves work with this clinic (c.open) or a typed return interval overrides
 // it with exactly what the return is for, so the standing line can never hide open work.
 const PCP_CLINIC_PHONE='(352) 265-8250';
@@ -5138,23 +5221,27 @@ function pcpFollowUpLines(c,hasRefer){
   const rtc=(S.rtcInterval||'').trim(), planned=rtcVisitPlanned();
   const what=c.open.length?' to '+andList(c.open):'';
   const fam='the '+c.who+' and family';
+  // "The patient remains a patient" reads badly, so the adolescent wording differs.
+  const stays='the '+c.who+(c.who==='patient'?' remains in our care':' remains a patient of our clinic');
   // How to come back once routine visits stop. The two-year rule is this clinic's
   // scheduling policy (attending, 2026-11-12). "No routine follow-up" is not a discharge:
   // the child stays a patient and returns as needed (attending, 2026-11-13).
-  const route='How to come back: within 2 years of the last visit, the family or your office can call us directly at '+PCP_CLINIC_PHONE+'. No new referral is needed. After 2 years, or if the '+c.who+' was dismissed from our clinic, please send a new referral.';
+  const route='To return: within 2 years of the last visit, the family or your office can call us directly at '+PCP_CLINIC_PHONE+', and no new referral is needed. After 2 years, or if the '+c.who+' has been dismissed from our clinic, a new referral is needed.';
   // The plan is discussed with the family at the visit; only the exception is recorded
   // (attending, 2026-11-13), so no "discussed" attestation prints for every patient.
   const told=S.pcpNotDiscussed?['This follow-up plan was not discussed with the family at the visit: {how and when the family will be told}.']:[];
   if(S.dbpFollowUp==='pcp'){
-    const remains='This is not a discharge: the '+c.who+' remains in our care and can return as needed.';
-    if(!pcpReturnExpected(c)) return ['No routine DBP visits are planned; you can follow the '+c.who+' with the plan below. '+remains+' We are glad to see '+fam+' again '+(hasRefer?'for any reason listed under "Re-refer to DBP if".':'whenever the need arises.')+' Thank you for caring for this '+c.who+'.',route,...told];
+    // "This is not a discharge" stays in so many words: an earlier council's parent reviewer
+    // read softer wording as the child being let go, and the attending's rule is that
+    // "no routine follow-up" is never a discharge (2026-11-13).
+    if(!pcpReturnExpected(c)) return ['We have not scheduled routine DBP follow-up and are returning the '+c.who+'\'s routine care to you with the recommendations below. This is not a discharge: '+stays+', and we would be glad to see '+fam+' again '+(hasRefer?'for any of the reasons listed under "Please re-refer to DBP if".':'whenever the need arises.')+' Thank you for allowing us to share in this '+c.who+'\'s care.',route,...told];
     // An unfinished diagnostic evaluation stays here, and the plan after it is not promised
     // before a diagnosis exists.
-    if(c.evalOpen) return ['We will see the '+c.who+' again '+(planned?'in '+rtc:'in {interval}')+what+'. We will send the follow-up plan in that visit\'s note.',...told];
-    return ['We will see the '+c.who+' for one more visit'+(planned?' in '+rtc:'')+(what||' {purpose of the return visit}')+'. After that visit, no routine DBP visits are planned. '+remains,route,...told];
+    if(c.evalOpen) return ['We will see the '+c.who+' again '+(planned?'in '+rtc:'in {interval}')+what+' and will send our recommendations with that visit\'s note.',...told];
+    return ['We plan one more visit'+(planned?' in '+rtc:'')+(what||' {purpose of the return visit}')+', after which we expect to return the '+c.who+'\'s routine care to you. '+stays[0].toUpperCase()+stays.slice(1)+' and can return as needed.',route,...told];
   }
   if(S.dbpFollowUp==='dbp')
-    return ['We will keep seeing the '+c.who+', next '+(planned?'in '+rtc:rtc||'{interval}')+what+'. Between our visits, you manage the items in this list. Thank you for sharing this '+c.who+'\'s care.'];
+    return ['We will continue to follow the '+c.who+', next '+(planned?'in '+rtc:rtc||'{interval}')+what+'. Between our visits, we would appreciate your help with the items below. Thank you for sharing in this '+c.who+'\'s care.'];
   return ['{DBP follow-up plan: no routine DBP follow-up, or a return visit and its purpose}'];
 }
 // One per typed line, as typed; a pasted bullet mark is dropped so it does not print twice.
@@ -5171,7 +5258,7 @@ function pcpBuild(){
   PCP_GROUPS.forEach(([key,label])=>{
     const rows=PCP_DEFS.filter(d=>d.group===key&&d.on(c)).map((d,i)=>{const locked=!!(d.lock&&d.lock(c));return {id:d.id,i,locked,
       omitted:!locked&&S.pcpOmit.has(d.id),first:S.pcpFirst.has(d.id),
-      text:(d.owner?d.owner+(d.when?' ('+(typeof d.when==='function'?d.when(c):d.when)+')':'')+': ':'')+d.text(c)};});
+      text:(d.lead?(typeof d.lead==='function'?d.lead(c):d.lead)+': ':'')+d.text(c)};});
     rows.sort((a,b)=>(rank(a.id)-rank(b.id))||(a.i-b.i));
     groups[key]={label:label(c),rows};
   });
@@ -7591,6 +7678,8 @@ function clearAll(opts){
   document.getElementById('pcpInNoteCb').checked=true;
   document.getElementById('pcpNotDiscussedCb').checked=false;
   document.getElementById('rxStartedTodayCb').checked=false;
+  document.getElementById('antipsychoticRxCb').checked=false;
+  document.getElementById('menstruatesCb').checked=false;
   document.getElementById('levelJustificationSCField').value='';
   document.getElementById('levelJustificationRRBField').value='';
   document.getElementById('rtcIntervalField').value='';
@@ -7654,7 +7743,7 @@ const SEL_FIELDS={
   strangerDanger:'flag', safety:'many', ag:'many', showDSMTable:'flag', showDSMLines:'flag',
   insuranceType:'one', abaHours:'one', abaSetting:'many', abaTargets:'many',
   overrides:'map',
-  dbpFollowUp:'one', pcpInNote:'flag', pcpNotDiscussed:'flag', rxStartedToday:'flag', pcpOmit:'many', pcpFirst:'many',
+  dbpFollowUp:'one', pcpInNote:'flag', pcpNotDiscussed:'flag', rxStartedToday:'flag', antipsychoticRx:'flag', menstruates:'flag', pcpOmit:'many', pcpFirst:'many',
   psychReasons:'many',
 };
 // Typed by the clinician, so PHI-capable: never exported, and restore cannot write them
@@ -7671,7 +7760,7 @@ const SEL_MENUS={paeQuantity:'paeDrinksSel',paeFrequency:'paeFrequencySel',paeTi
   evalProfileStatus:'evalProfileStatusSel',evalDxStatus:'evalDxStatusSel',evalDxOutcome:'evalDxOutcomeSel',ados2Module:'ados2ModuleSel'};
 // Flags whose checkbox is wired by id (the rest are data-key="single" / criteriaC-E).
 const SEL_ID_FLAGS={unevenCog:'unevenCogCb',adaptiveStandardized:'adaptiveStandardizedCb',
-  traumaIncludeInIEP:'traumaIncludeInIEP',showDSMTable:'showDSMTable',showDSMLines:'showDSMLines',pcpInNote:'pcpInNoteCb',pcpNotDiscussed:'pcpNotDiscussedCb',rxStartedToday:'rxStartedTodayCb'};
+  traumaIncludeInIEP:'traumaIncludeInIEP',showDSMTable:'showDSMTable',showDSMLines:'showDSMLines',pcpInNote:'pcpInNoteCb',pcpNotDiscussed:'pcpNotDiscussedCb',rxStartedToday:'rxStartedTodayCb',antipsychoticRx:'antipsychoticRxCb',menstruates:'menstruatesCb'};
 // Sub-rows a parent checkbox reveals from its change handler. Restore fires no handlers,
 // so paintFormFromState recomputes them from S. A new reveal-on-check row needs an entry
 // here (invariants lane checks every hidden-by-default "...Row" id is accounted for).
@@ -7713,7 +7802,7 @@ const SEL_SCOPE_TEMPLATE='scope=template';
 // Categories that are sensitive beyond ordinary clinical detail; a Full string holding
 // any of them gets a named notice in the panel. label -> the fields that carry it.
 const SEL_SENSITIVE={
-  'mental-health and other diagnoses':['comorbid','comorbidInPlan','depressionSafety','traumaIncludeInIEP','specifiers','psychReasons','rxStartedToday'],
+  'mental-health and other diagnoses':['comorbid','comorbidInPlan','depressionSafety','traumaIncludeInIEP','specifiers','psychReasons','rxStartedToday','antipsychoticRx'],
   'prenatal alcohol exposure':['prenatalAlcohol','fasdFeatures','paeEvidence','fasdDomains','paeQuantity','paeFrequency','paeTiming'],
   'family and social circumstances':['socialWork','socialWorkReasons'],
   'genetic and neurological findings':['dysmorphism','congenitalAnomalies','developmentalRegression','regressionTiming','seizureConcern','focalNeuroFindings'],
@@ -8205,7 +8294,7 @@ function updateSectionHeaders(){
     if(out) fu.push(out+' line'+(out>1?'s':'')+' left out');
     if(up) fu.push(up+' moved up');
   }
-  setSH('sh-followup',!!(S.dbpFollowUp||S.rtcInterval||S.pcpExtra.trim()||S.rxStartedToday||fu.length>1),fu.filter(Boolean).join(' · '));
+  setSH('sh-followup',!!(S.dbpFollowUp||S.rtcInterval||S.pcpExtra.trim()||S.rxStartedToday||S.antipsychoticRx||S.menstruates||fu.length>1),fu.filter(Boolean).join(' · '));
   autoOpenSections();
   if(!siQueued&&onNextFrame(()=>{siQueued=false;renderSecIndex();})!==null)siQueued=true;
 }
@@ -9360,6 +9449,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('pcpInNoteCb').addEventListener('change',function(){S.pcpInNote=this.checked;render();});
   document.getElementById('pcpNotDiscussedCb').addEventListener('change',function(){S.pcpNotDiscussed=this.checked;render();});
   document.getElementById('rxStartedTodayCb').addEventListener('change',function(){S.rxStartedToday=this.checked;render();});
+  document.getElementById('antipsychoticRxCb').addEventListener('change',function(){S.antipsychoticRx=this.checked;render();});
+  document.getElementById('menstruatesCb').addEventListener('change',function(){S.menstruates=this.checked;render();});
   document.getElementById('pcpExtraField').addEventListener('input',function(){S.pcpExtra=this.value;render();});
   document.querySelectorAll('.plan-pill[data-cv]').forEach(pill=>{
     pill.addEventListener('click',()=>toggleComorbidPlan(pill.dataset.cv));

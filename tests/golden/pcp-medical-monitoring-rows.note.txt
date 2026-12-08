@@ -1,0 +1,115 @@
+ASSESSMENT
+════════════════════════════════════════════════════════
+
+Autism Spectrum Disorder (ASD), Level 3 (Social Communication) / Level 3 (Restricted/Repetitive Behaviors), with accompanying intellectual disability (confirmed by formal assessment)
+ICD-10-CM: F84.0
+
+Co-occurring conditions:
+  • Intellectual disability, unspecified severity (F79)
+
+── Clinical Summary ──
+
+The patient is an adolescent female who is communicating primarily with single words. She presents for follow-up visit. Autism spectrum disorder was diagnosed previously ({year and setting of diagnosis, e.g. this clinic or outside psychological evaluation}); DSM-5 criteria were not re-documented at this visit. Diagnosis and implications were reviewed with the family at today's visit; questions were addressed.
+
+── Functional Needs Identified ──
+  • Behavior/interfering: self-injurious behavior (SIB), pica
+  • Additional concerns: feeding/food selectivity
+
+PLAN
+════════════════════════════════════════════════════════
+
+── Problem 1: Autism Spectrum Disorder [Level 3 (SC) / Level 3 (RRBs)] (F84.0) ──
+
+The recommendations below identify clinically established needs and the indicated services. Specific assessment detail, treatment selection, and service intensity rest with each treating therapist.
+
+1. APPLIED BEHAVIOR ANALYSIS (ABA) THERAPY
+ABA therapy is recommended as the primary evidence-based behavioral intervention for her and is medically necessary given her confirmed diagnosis of Autism Spectrum Disorder, Level 3 (Social Communication) / Level 3 (Restricted/Repetitive Behaviors), with the following documented functional impairments establishing medical necessity: self-injurious behavior (SIB; even infrequent events carry risk of permanent tissue damage; no safe frequency threshold exists); pica/ingestion of non-food items (any ingestion event is a medical emergency risk; no safe frequency threshold exists). These impairments substantially limit her ability to participate safely in daily activities, access educational programming, and benefit from less intensive interventions without individualized ABA support. ABA is explicitly endorsed by the American Academy of Pediatrics¹ and is supported by federal comparative effectiveness review² as effective for improving communication, adaptive behavior, social skills, and quality of life outcomes in individuals with ASD.
+The documented impairments noted above require individualized, function-based behavioral support that cannot be adequately addressed through less intensive consultation alone. ABA-based programming is recommended; services should be age-appropriate, prioritize self-determination and skill generalization across natural environments, and directly address the impairments established above. Recommended intensity to be determined by the treating BCBA following individualized skills assessment and per medical necessity criteria.
+
+Supporting References:
+  1. Hyman SL, Levy SE, Myers SM, et al. Identification, evaluation, and management of children with autism spectrum disorder. Pediatrics. 2020;145(1):e20193447. doi:10.1542/peds.2019-3447
+  2. Weitlauf AS, McPheeters ML, Peters B, et al. Therapies for children with autism spectrum disorder: behavioral interventions update. AHRQ Comparative Effectiveness Review No. 137. 2014. https://www.ncbi.nlm.nih.gov/books/NBK241444
+  • Parent/caregiver training: Caregiver-implemented intervention is a required and evidence-based component of ABA services; specific training content is determined by the treating BCBA and commonly spans the function of target behaviors, reinforcement strategies in natural routines, generalization of clinic and school skills to the home, and crisis response for high-intensity behaviors. Parent training should be documented as a distinct billable service, not subsumed under child direct therapy hours.
+  • Least restrictive and assent-based practice: We support programming that uses the least restrictive, most naturalistic procedures appropriate to the child's profile, seeks patient assent as developmentally appropriate, honors and documents assent withdrawal, and relies on positive-reinforcement-based strategies as first-line, with restrictive procedures reserved for documented justification and oversight, consistent with BACB ethical standards.
+  • Treatment modality: Naturalistic Environment Teaching (NET) and functional skill-based programming should be the primary treatment modality for most targets. Discrete Trial Training (DTT) is appropriate for initial skill acquisition in structured teaching contexts; skills acquired via DTT must be generalized to natural settings.
+
+2. SPEECH-LANGUAGE PATHOLOGY (SLP)
+  • AAC Evaluation and Implementation (PRIORITY): Formal AAC evaluation by an SLP with AAC specialization is recommended to determine the optimal system(s) for this child. AAC systems span two tiers:
+    - Low-tech AAC: Core vocabulary boards, PODD (Pragmatic Organization Dynamic Display) communication books, and symbol-based communication boards (PCS/SymbolStix). Low-tech systems are high-evidence, immediately implementable, and appropriate as a primary or supplementary communication modality at any age.
+    - High-tech AAC (speech-generating devices): Evaluation for systems such as LAMP WFL (Language Acquisition through Motor Planning), TouchChat, Proloquo2Go, or Snap Core First. Device selection is individualized; funding requires an SLP-generated AAC report establishing medical necessity.
+    Research consistently demonstrates that AAC facilitates, rather than inhibits, speech development; implementation should not be delayed pending speech progress. All selected AAC systems must be implemented consistently across all settings and by all communication partners.
+  • Service frequency: SLP services at a frequency to be determined following formal evaluation, typically 1-2 individual sessions per week. Group social communication therapy may supplement individual sessions where available. School-based and clinic-based SLP address different goals; concurrent services are appropriate when goals are documented as distinct.
+
+3. ANTIPSYCHOTIC MEDICATION
+Antipsychotic medication is prescribed for {indication, for example irritability or aggression}. Behavioral strategies continue alongside it.
+  • Medication: {agent, dose and schedule started today, or reason deferred}. Titration: {step and interval}. Planned maximum: {dose}. Tried before and stopped: {none / agent and reason}.
+  • Doses follow the 2022-2023 Florida Best Practice Psychotherapeutic Medication Guidelines for Children and Adolescents and are confirmed with the attending.
+  • Baseline weight, height, BMI percentile, blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids: {obtained / ordered today}.
+  • Monitoring: weight and BMI percentile, abnormal movements, and signs of high prolactin at each visit; blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids at 12 weeks and then yearly.
+  • This clinic adjusts the dose until it is stable; primary care then continues the medication and its monitoring. Return to this clinic if the behavior is not improving, or if the medication is not tolerated.
+
+4. MEDICAL REFERRALS
+  • Genetics: Referral to clinical genetics is medically necessary. The patient carries a confirmed neurodevelopmental diagnosis. No prior diagnostic genetic workup has been initiated; the underlying genetic etiology remains undetermined.
+      Current society guidance recommends that first-tier evaluation for unexplained neurodevelopmental disorders include exome or genome sequencing (ES/GS) together with chromosomal microarray (CMA), sequential or concurrent, with trio analysis when feasible.¹,² Fragile X (FMR1) testing and screening for treatable inborn errors of metabolism are recommended at the second tier in apparently nonsyndromic cases, or earlier if phenotype or family history is suggestive.¹
+      Establishing a specific genetic etiology supports prognostication, surveillance for disorder-related complications, accurate recurrence risk for the family, eligibility for disease-specific services and clinical trials, and (for treatable inborn errors of metabolism) directed therapy.¹
+      Per scope of practice, our clinic does not perform genetic consent, pretest counseling, or ordering of specialized genetic testing; these are coordinated by clinical genetics, including testing selection, dysmorphology examination, specimen collection, and order entry. Venipuncture for limited testing (Fragile X, CMA) is available at our clinic but is deferred on compassionate grounds, as it is poorly tolerated in children with autism and developmental delays; centralizing specimen collection through clinical genetics avoids repeated traumatic blood draws. Electronic referral placed via Epic.
+  • Pediatric GI: Referral indicated given documented pica. Evaluation for foreign body ingestion risk, nutritional deficiencies (iron, zinc, lead exposure), and gastrointestinal sequelae of non-food ingestion. Coordinate with ABA team on pica reduction protocol; GI and behavioral interventions are complementary and should proceed concurrently.
+
+  References (genetics):
+    1. Rodan LH, Stoler J, Chen E, Geleske T; Council on Genetics. Genetic evaluation of the child with intellectual disability or global developmental delay: clinical report. Pediatrics. 2025;156(1):e2025072219. doi:10.1542/peds.2025-072219
+    2. Srivastava S, Love-Nichols JA, Dies KA, et al. Meta-analysis and multidisciplinary consensus statement: exome sequencing is a first-tier clinical diagnostic test for individuals with neurodevelopmental disorders. Genet Med. 2019;21(11):2413-2421. doi:10.1038/s41436-019-0554-6
+
+5. FAMILY RESOURCES & NEXT STEPS
+  • CARD (Center for Autism and Related Disabilities, University of Florida): Family provided with information about UF CARD, which offers free support, education, and community resources for individuals with autism and their families - including caregiver support groups, assistance locating therapy services, caregiver training, and community navigation. Website: card.ufl.edu | Phone: (352) 265-2230
+
+  Finding Therapies / Navigating the System:
+    1. Call your insurance company and ask to be assigned a case manager.
+    2. Request a list of all recommended providers.
+    3. Sign up for at least 4 ABA waitlists simultaneously - no matter how long the lists appear.
+    4. Use Google Maps to search for nearby providers and call to confirm insurance.
+    5. Some services require a formal autism diagnosis. Now that the diagnosis is confirmed, your local
+       CARD center can help you find them and locate therapy services. Please reach out for assistance.
+    6. Follow up with providers every 3 weeks until a spot is secured;
+       consider appearing in person if phone calls go unanswered.
+    7. When a spot is obtained, notify other waitlists so another child may benefit.
+
+  At-Home Strategies While Waiting for Formal Therapy:
+
+  Recommended Reading: Understanding ABA
+    • What Is Applied Behavior Analysis?
+    • The Controversy Around ABA
+    • How to Know If You're Getting Good ABA
+
+── Recommendations for Primary Care ──
+
+DBP follow-up:
+  • We have not scheduled routine DBP follow-up and are returning the patient's routine care to you with the recommendations below. This is not a discharge: the patient remains in our care, and we would be glad to see the patient and family again for any of the reasons listed under "Please re-refer to DBP if". Thank you for allowing us to share in this patient's care.
+  • To return: within 2 years of the last visit, the family or your office can call us directly at (352) 265-8250, and no new referral is needed. After 2 years, or if the patient has been dismissed from our clinic, a new referral is needed.
+
+Next steps:
+  • At the next visit: Please check whether ABA and speech-language therapy have started, and if not, where the family stands on each waitlist. Families often need to call a waitlist more than once, and the insurance case manager can help find in-network providers.
+  • At the next visit: Please confirm that the referrals to clinical genetics and pediatric gastroenterology have been scheduled or completed. We have placed each referral; if the family's plan requires it to come from primary care, please re-send it. Clinical genetics will order and follow up the genetic testing, so no testing is needed from your office.
+
+Ongoing primary care:
+  • Antipsychotic medication: We will adjust the dose until it is stable and would appreciate your taking over prescribing and monitoring from {now, or the date DBP confirms a stable dose}. Please check weight and BMI percentile at each visit, at least every 3 months, and watch for abnormal movements and for signs of high prolactin (breast enlargement, nipple discharge, or irregular periods). After our baseline tests, we recommend blood pressure, fasting glucose or hemoglobin A1c, and fasting lipids at 12 weeks and then yearly.
+  • Behavior change: Because the patient cannot easily tell you about pain, new self-injury, aggression, or disrupted sleep is a reason to examine for a source, including constipation or reflux, dental pain, or an ear infection.
+  • Menstrual cycle: Please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.
+  • Restricted diet: Please take a diet history at each health supervision visit, including fruit and vegetable intake. Scurvy has been reported in autistic children with very limited diets and can present with a limp, leg pain, or refusal to walk, sometimes with bleeding gums.
+  • Pica: Please check a blood lead level and screen for iron deficiency (for example, CBC and ferritin) unless they were ordered at our visit or a result is already on file, and repeat the lead level yearly while pica continues.
+  • Seizures: The risk is higher in autistic children, mainly those with intellectual disability, and seizures often begin in early childhood or adolescence. If you are concerned about possible seizures, such as staring spells, unexplained falls, or events in sleep, please consult pediatric neurology.
+  • Hearing: If the patient has not had a formal hearing test, or if speech stalls or regresses, please refer to audiology.
+
+Please re-refer to DBP if:
+  • A new developmental, learning, attention, or mood concern needs a diagnostic evaluation.
+  • Self-injury, aggression, or unsafe behavior continues despite current supports, or you are considering medication for behavior.
+  • School, insurance, disability services, or the move to adult care needs updated diagnostic testing or documentation.
+
+Urgent concerns and other services:
+  • Loss of language, social, or motor skills the patient already had: please refer to pediatric neurology.
+
+RETURN TO CLINIC
+No routine return visit is scheduled (see Recommendations for Primary Care for when and how to return).
+
+────────────────────────────────────────────────────────
+Note generated by DBP Autism A&P Builder.
+All content requires clinician review and modification before incorporation into the patient's medical record.

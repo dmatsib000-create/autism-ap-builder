@@ -754,7 +754,7 @@ const CASES = [
               assert.deepEqual(b.groups.act.rows, []); assert.deepEqual(b.groups.manage.rows, []);
               assert.deepEqual(b.groups.refer.rows.map(r=>r.id), ['tNewConcern','tBehavior','tDocs']);
               // Loss of skills is sent to neurology, not back to this clinic.
-              assert.deepEqual(b.groups.other.rows.map(r=>[r.id,r.text]), [['tRegress','The child loses language, social, or motor skills they already had: refer to pediatric neurology.']]);
+              assert.deepEqual(b.groups.other.rows.map(r=>[r.id,r.text]), [['tRegress','Loss of language, social, or motor skills the child already had: please refer to pediatric neurology.']]);
               // No row may simply restate the diagnosis.
               for(const g of Object.values(b.groups)) for(const r of g.rows) assert.ok(!/autism spectrum disorder/i.test(r.text), r.id); } },
   { name: 'pcp: the list reaches the note only once a follow-up plan is chosen, and can be switched off',
@@ -773,22 +773,22 @@ const CASES = [
   { name: 'pcp: follow-up line is the standing line only when nothing is left with this clinic',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; S.dbpFollowUp='pcp'; },
     check(a){ const lines=()=>a.pcpBuild().followUp, line=()=>lines()[0];
-              const route='How to come back: within 2 years of the last visit, the family or your office can call us directly at (352) 265-8250. No new referral is needed. After 2 years, or if the child was dismissed from our clinic, please send a new referral.';
-              assert.deepEqual(lines(), ['No routine DBP visits are planned; you can follow the child with the plan below. This is not a discharge: the child remains in our care and can return as needed. We are glad to see the child and family again for any reason listed under "Re-refer to DBP if". Thank you for caring for this child.', route]);
+              const route='To return: within 2 years of the last visit, the family or your office can call us directly at (352) 265-8250, and no new referral is needed. After 2 years, or if the child has been dismissed from our clinic, a new referral is needed.';
+              assert.deepEqual(lines(), ["We have not scheduled routine DBP follow-up and are returning the child's routine care to you with the recommendations below. This is not a discharge: the child remains a patient of our clinic, and we would be glad to see the child and family again for any of the reasons listed under \"Please re-refer to DBP if\". Thank you for allowing us to share in this child's care.", route]);
               // A typed return interval is a visit, so the standing line gives way to it.
               a.S.rtcInterval='6 months';
-              assert.equal(line(), 'We will see the child for one more visit in 6 months {purpose of the return visit}. After that visit, no routine DBP visits are planned. This is not a discharge: the child remains in our care and can return as needed.');
+              assert.equal(line(), "We plan one more visit in 6 months {purpose of the return visit}, after which we expect to return the child's routine care to you. The child remains a patient of our clinic and can return as needed.");
               assert.equal(lines()[1], route, 'the way back is stated whenever routine visits stop');
-              a.S.rtcInterval='as needed'; assert.ok(line().startsWith('No routine DBP visits are planned;'));
+              a.S.rtcInterval='as needed'; assert.ok(line().startsWith('We have not scheduled routine DBP follow-up'));
               // Open work in the form overrides it and names what the visit is for.
               a.S.rtcInterval=''; a.S.teacherMaterials.add('srs2');
-              assert.ok(line().startsWith('We will see the child for one more visit to review the rating forms requested from school. After that visit, no routine DBP visits are planned'));
+              assert.ok(line().startsWith('We plan one more visit to review the rating forms requested from school, after which we expect to return'));
               assert.ok(a.generateNote().main.includes('Return to clinic: {interval}'), 'a visit is owed, so the interval stop stays');
-              a.S.teacherMaterialsReturned.add('srs2'); assert.ok(line().startsWith('No routine DBP visits are planned;'));
+              a.S.teacherMaterialsReturned.add('srs2'); assert.ok(line().startsWith('We have not scheduled routine DBP follow-up'));
               // An unfinished diagnostic evaluation is never handed back, and nothing is promised
               // about follow-up after it (attending, 2026-11-13).
               a.S.diagStatus='suspected';
-              assert.deepEqual(lines(), ["We will see the child again in {interval} to complete the autism diagnostic evaluation. We will send the follow-up plan in that visit's note."]);
+              assert.deepEqual(lines(), ["We will see the child again in {interval} to complete the autism diagnostic evaluation and will send our recommendations with that visit's note."]);
               a.S.diagStatus='confirmed'; a.S.comorbid.add('adhd_suspected'); a.S.comorbidInPlan.add('adhd_suspected');
               assert.ok(line().includes('one more visit to complete the ADHD evaluation'));
               a.S.rtcInterval='2 months'; assert.ok(line().includes('one more visit in 2 months to complete the ADHD evaluation')); } },
@@ -810,18 +810,18 @@ const CASES = [
               // Hand-back: a typed visit is kept, not replaced by "no routine return visit".
               a.S.dbpFollowUp='pcp'; a.S.rtcInterval='6 months, sooner prn';
               assert.equal(rtc(), 'Return to clinic in 6 months, sooner prn.');
-              assert.ok(a.pcpBuild().followUp[0].startsWith('We will see the child for one more visit in 6 months, sooner prn')); } },
+              assert.ok(a.pcpBuild().followUp[0].startsWith('We plan one more visit in 6 months, sooner prn')); } },
   { name: 'pcp: the wording follows the age band ("patient" from adolescence on)',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='adolescent'; S.dbpFollowUp='pcp'; },
     check(a){ const b=a.pcpBuild();
-              assert.ok(b.followUp[0].includes('Thank you for caring for this patient.')); assert.ok(b.followUp[1].includes('if the patient was dismissed'));
-              assert.ok(b.groups.other.rows[0].text.includes('The patient loses language, social, or motor skills they already had')); } },
+              assert.ok(b.followUp[0].includes("Thank you for allowing us to share in this patient's care.")); assert.ok(b.followUp[1].includes('if the patient has been dismissed')); assert.ok(b.followUp[0].includes('the patient remains in our care'), 'not "the patient remains a patient"');
+              assert.ok(b.groups.other.rows[0].text.includes('skills the patient already had')); } },
   { name: 'pcp: a depression plan is handed to primary care with a suicide-risk screen, and does not force a DBP visit',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='adolescent'; S.dbpFollowUp='pcp'; S.comorbid.add('depression'); S.comorbidInPlan.add('depression'); },
     check(a){ const b=a.pcpBuild();
-              assert.ok(b.followUp[0].startsWith('No routine DBP visits are planned;'));
+              assert.ok(b.followUp[0].startsWith('We have not scheduled routine DBP follow-up'));
               const mood=b.groups.act.rows.find(r=>r.id==='mood').text;
-              assert.ok(mood.startsWith('PCP (in 4 to 6 weeks, sooner if mood worsens): Recheck mood and safety with the ASQ')); assert.ok(mood.includes('NIMH ASQ toolkit'));
+              assert.ok(mood.startsWith('In 4 to 6 weeks, sooner if mood worsens: Please recheck mood and safety with the ASQ')); assert.ok(mood.includes('NIMH ASQ toolkit'));
               assert.ok(mood.includes('Brief Suicide Safety Assessment (BSSA) before the patient leaves'));
               assert.deepEqual(b.groups.other.rows.map(r=>r.id), ['tSuicide','tPsych','tRegress'], 'the suicide line is read first');
               // The note's own depression plan must not promise a clinic return the plan denies.
@@ -835,9 +835,9 @@ const CASES = [
   { name: 'pcp: confirmed ADHD in the plan hands stable medication to primary care; suspected ADHD stays with DBP',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; S.dbpFollowUp='pcp'; S.comorbid.add('adhd_combined'); S.comorbidInPlan.add('adhd_combined'); },
     check(a){ const b=a.pcpBuild();
-              assert.ok(b.groups.manage.rows.find(r=>r.id==='adhd').text.startsWith('ADHD medication: We adjust the dose until it is stable. You take over prescribing from {now, or the date DBP confirms a stable dose}.'));
+              assert.ok(b.groups.manage.rows.find(r=>r.id==='adhd').text.startsWith('ADHD medication: We will adjust the dose until it is stable and would appreciate your taking over prescribing from {now, or the date DBP confirms a stable dose}.'));
               assert.ok(b.groups.refer.rows.some(r=>r.id==='tAdhd')); assert.ok(b.groups.other.rows.some(r=>r.id==='tPsych'));
-              assert.ok(b.followUp[0].startsWith('No routine DBP visits are planned;'));
+              assert.ok(b.followUp[0].startsWith('We have not scheduled routine DBP follow-up'));
               a.S.comorbid.delete('adhd_combined'); a.S.comorbidInPlan.delete('adhd_combined');
               a.S.comorbid.add('adhd_suspected'); a.S.comorbidInPlan.add('adhd_suspected');
               const b2=a.pcpBuild();
@@ -846,10 +846,10 @@ const CASES = [
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; },
     check(a){ assert.deepEqual(a.pcpBuild().followUp, ['{DBP follow-up plan: no routine DBP follow-up, or a return visit and its purpose}']);
               a.S.dbpFollowUp='dbp';
-              assert.deepEqual(a.pcpBuild().followUp, ["We will keep seeing the child, next {interval}. Between our visits, you manage the items in this list. Thank you for sharing this child's care."]);
-              assert.equal(a.pcpBuild().groups.refer.label, 'Contact DBP before the return visit if:');
+              assert.deepEqual(a.pcpBuild().followUp, ["We will continue to follow the child, next {interval}. Between our visits, we would appreciate your help with the items below. Thank you for sharing in this child's care."]);
+              assert.equal(a.pcpBuild().groups.refer.label, 'Please contact us before the return visit if:');
               a.S.rtcInterval='6 months'; assert.ok(a.pcpBuild().followUp[0].includes('next in 6 months.'));
-              a.S.dbpFollowUp='pcp'; a.S.rtcInterval=''; assert.equal(a.pcpBuild().groups.refer.label, 'Re-refer to DBP if:'); } },
+              a.S.dbpFollowUp='pcp'; a.S.rtcInterval=''; assert.equal(a.pcpBuild().groups.refer.label, 'Please re-refer to DBP if:'); } },
   { name: 'pcp: rows follow the selections that drive them',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; S.needsComm.add('expressive'); },
     check(a){ const ids=()=>Object.values(a.pcpBuild().groups).flatMap(g=>g.rows.map(r=>r.id));
@@ -908,8 +908,8 @@ const CASES = [
     check(a){ ['tRegress','tNewConcern','tBehavior','tDocs'].forEach(k=>a.S.pcpOmit.add(k));
               const secs=a.pcpSections();
               assert.deepEqual(secs.map(s=>s.label), ['DBP follow-up:']);
-              assert.equal(secs[0].items[0], "No routine DBP visits are planned; you can follow the child with the plan below. This is not a discharge: the child remains in our care and can return as needed. We are glad to see the child and family again whenever the need arises. Thank you for caring for this child.");
-              assert.ok(secs[0].items[1].startsWith('How to come back:')); } },
+              assert.equal(secs[0].items[0], "We have not scheduled routine DBP follow-up and are returning the child's routine care to you with the recommendations below. This is not a discharge: the child remains a patient of our clinic, and we would be glad to see the child and family again whenever the need arises. Thank you for allowing us to share in this child's care.");
+              assert.ok(secs[0].items[1].startsWith('To return:')); } },
   { name: 'pcp: the suicide line prints for any medication-treated problem and cannot be left out while the mood recheck prints',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='adolescent'; S.dbpFollowUp='pcp'; S.comorbid.add('adhd_combined'); S.comorbidInPlan.add('adhd_combined'); },
     check(a){ const other=()=>a.pcpBuild().groups.other.rows, kept=()=>a.pcpBuild().kept('other').map(r=>r.id);
@@ -924,11 +924,58 @@ const CASES = [
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='preschool'; S.dbpFollowUp='pcp'; ['anxiety','sleep_disorder'].forEach(k=>{S.comorbid.add(k);S.comorbidInPlan.add(k);}); S.specifiers.add('withGDD'); },
     check(a){ const g=()=>a.pcpBuild().groups, text=(k,id)=>g()[k].rows.find(r=>r.id===id).text;
               assert.equal(text('refer','tMood'), 'Anxiety is not improving with treatment, or is worsening.');
-              assert.ok(text('act','sleepRecheck').startsWith('PCP (in 4 to 6 weeks): Ask how sleep is going.'));
+              assert.ok(text('act','sleepRecheck').startsWith('In 4 to 6 weeks: Please check in on sleep.'));
               assert.ok(!g().manage.rows.some(r=>r.id==='sleep'), 'the sleep line prints once, as the action');
-              assert.ok(text('act','tGdd').startsWith('PCP (at school entry): Global developmental delay is a provisional diagnosis, so it needs retesting. Check that the school has repeated cognitive and adaptive testing'));
+              assert.ok(text('act','tGdd').startsWith('At school entry: Because global developmental delay is a provisional diagnosis, please confirm that the school has repeated cognitive and adaptive testing'));
               a.S.specifiers.delete('withGDD'); a.S.specifiers.add('withSuspectedGDD'); assert.ok(text('act','tGdd').includes('the school has completed cognitive and adaptive testing'));
               a.S.comorbidInPlan.delete('sleep_disorder'); assert.ok(g().manage.rows.some(r=>r.id==='sleep')); assert.ok(!g().act.rows.some(r=>r.id==='sleepRecheck')); } },
+  { name: 'pcp: the list reads as a letter to the PCP, and the reworded rows keep their conditions',
+    setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; S.dbpFollowUp='pcp'; S.needsComm.add('expressive'); S.schoolDoc='iep_needed';
+              ['sleep_disorder'].forEach(k=>{S.comorbid.add(k);S.comorbidInPlan.add(k);}); S.seizureConcern=true; },
+    check(a){ const rows=()=>Object.values(a.pcpBuild().groups).flatMap(g=>g.rows), text=id=>rows().find(r=>r.id===id).text;
+              // No row is addressed to "PCP" by label: the whole list is addressed to the PCP.
+              rows().forEach(r=>assert.ok(!/^(PCP|Family|DBP)\b[^:]*:/.test(r.text), 'label names an owner: '+r.text.slice(0,50)));
+              assert.ok(text('schoolEval').startsWith('The family should request a special education evaluation'));
+              assert.ok(text('eeg').startsWith('From our clinic: We will follow up the EEG'));
+              // Three conditions that are rules, not phrasing (council, 2026-12-07).
+              assert.ok(text('schoolEval').includes('the district has 60 days')); a.S.schoolDoc='neither'; assert.ok(!text('schoolEval').includes('60 days'));
+              assert.ok(text('sleepRecheck').includes('a sleep study if snoring')); a.S.sleepStudy=true; assert.ok(!text('sleepRecheck').includes('sleep study'));
+              assert.ok(text('sleepRecheck').endsWith('at the dose in our plan.'));
+              a.S.seizureConcern=false; assert.ok(text('tRegress').endsWith('please refer to pediatric neurology.'));
+              a.S.focalNeuroFindings=true; assert.ok(text('tRegress').endsWith('please let pediatric neurology know promptly.')); } },
+  { name: 'pcp: the medical-monitoring rows each print on their own selection, never for autism alone',
+    setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; S.langLevel='conversational'; S.dbpFollowUp='pcp'; },
+    check(a){ const ids=()=>a.pcpBuild().groups.manage.rows.map(r=>r.id), text=id=>a.pcpBuild().groups.manage.rows.find(r=>r.id===id).text;
+              const NEW=['antipsychotic','painSource','cycle','diet','pica','seizures','hearing'];
+              assert.deepEqual(ids().filter(k=>NEW.includes(k)), [], 'a confirmed diagnosis alone prints none of them');
+              // Pain source: little or no speech only (the sentence is untrue for a child who speaks).
+              a.S.needsBehavior.add('sib'); assert.ok(!ids().includes('painSource'));
+              a.S.langLevel='nonverbal'; assert.ok(text('painSource').startsWith('Behavior change: Because the child cannot easily tell you about pain'));
+              // Hearing: school age or older, delayed language, no audiology referral in the list.
+              assert.ok(ids().includes('hearing')); a.S.hearingScreenFail=true; assert.ok(!ids().includes('hearing'), 'audiology already referred');
+              a.S.hearingScreenFail=false; a.S.ageGroup='preschool'; assert.ok(!ids().includes('hearing'), 'young children are referred by rule');
+              // Menstrual cycle: only the "Patient menstruates" box decides; age, pronoun and behavior do not.
+              a.S.ageGroup='adolescent'; for(const p of ['','he','she','they']){ a.S.pronouns=p; assert.ok(!ids().includes('cycle'), 'printed without the box, pronoun "'+p+'"'); }
+              a.S.menstruates=true; for(const p of ['','he','she','they']){ a.S.pronouns=p; assert.ok(ids().includes('cycle'), 'box ticked, pronoun "'+p+'"'); }
+              assert.equal(text('cycle'), 'Menstrual cycle: Please consider the menstrual cycle when a change in behavior is new or follows a monthly pattern.');
+              // Seizures: an intellectual disability or global delay specifier, and no neurology or EEG referral.
+              assert.ok(!ids().includes('seizures')); a.S.specifiers.add('withSuspectedID'); assert.ok(ids().includes('seizures'));
+              assert.ok(!/\d/.test(text('seizures')), 'no prevalence figure');
+              a.S.seizureConcern=true; assert.ok(!ids().includes('seizures'), 'an EEG is already ordered'); a.S.seizureConcern=false;
+              a.S.focalNeuroFindings=true; assert.ok(!ids().includes('seizures'), 'neurology is already referred'); a.S.focalNeuroFindings=false;
+              // Diet, pica, antipsychotic: one selection each.
+              a.S.feeding=true; assert.ok(text('diet').includes('limp, leg pain, or refusal to walk, sometimes with bleeding gums'));
+              a.S.needsBehavior.add('pica'); assert.ok(text('pica').includes('repeat the lead level yearly while pica continues')); assert.ok(text('pica').includes('unless they were ordered at our visit'));
+              a.S.antipsychoticRx=true; assert.ok(text('antipsychotic').includes('fasting lipids at 12 weeks and then yearly')); assert.ok(text('antipsychotic').includes('abnormal movements'));
+              // The note records the antipsychotic the list hands over, with no dose and no drug name.
+              const m=()=>a.generateNote().main;
+              assert.ok(m().includes('ANTIPSYCHOTIC MEDICATION')); assert.ok(!/\d\s?mg\b/.test(m())); assert.ok(m().includes('primary care then continues the medication and its monitoring'));
+              a.S.dbpFollowUp='dbp'; assert.ok(m().includes('This clinic prescribes and adjusts this medication.')); assert.ok(!m().includes('primary care then continues the medication and its monitoring')); a.S.dbpFollowUp='pcp';
+              // Ruling autism out: the diet row no longer says "autistic children"; with no status, no row prints.
+              a.S.diagStatus='ruleOut'; assert.ok(text('diet').includes('reported in children with very limited diets'));
+              a.S.diagStatus=''; assert.deepEqual(ids().filter(k=>NEW.includes(k)), [], 'no diagnosis status, no monitoring row'); a.S.diagStatus='confirmed';
+              // An antipsychotic started today is open work, like the other medications.
+              a.S.rxStartedToday=true; assert.ok(a.pcpBuild().followUp[0].includes('adjust the medication started or changed today')); } },
   { name: 'pcp: only the exception is recorded when the plan was not discussed with the family',
     setup(S){ S.diagStatus='confirmed'; S.dbpFollowUp='pcp'; },
     check(a){ assert.ok(!a.generatePCPPlain().includes('discussed with the family'));
@@ -937,17 +984,17 @@ const CASES = [
   { name: 'pcp: a medication started or changed today keeps one DBP return visit',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='adolescent'; S.dbpFollowUp='pcp'; ['adhd_combined','depression'].forEach(k=>{S.comorbid.add(k);S.comorbidInPlan.add(k);}); },
     check(a){ const line=()=>a.pcpBuild().followUp[0], rtc=()=>{const m=a.generateNote().main.split('\n');return m[m.indexOf('RETURN TO CLINIC')+1];};
-              assert.ok(line().startsWith('No routine DBP visits are planned;'), 'unticked: a stable dose is handed back');
+              assert.ok(line().startsWith('We have not scheduled routine DBP follow-up'), 'unticked: a stable dose is handed back');
               assert.equal(rtc(), 'No routine return visit is scheduled (see Recommendations for Primary Care for when and how to return).');
               a.S.rxStartedToday=true;
-              assert.equal(line(), 'We will see the patient for one more visit to adjust the medication started or changed today until the dose is stable. After that visit, no routine DBP visits are planned. This is not a discharge: the patient remains in our care and can return as needed.');
+              assert.equal(line(), "We plan one more visit to adjust the medication started or changed today until the dose is stable, after which we expect to return the patient's routine care to you. The patient remains in our care and can return as needed.");
               assert.equal(rtc(), 'Return to clinic: {interval}', 'a titration visit is owed, so the interval stop stays');
-              a.S.rtcInterval='4 weeks'; assert.ok(line().startsWith('We will see the patient for one more visit in 4 weeks to adjust the medication'));
+              a.S.rtcInterval='4 weeks'; assert.ok(line().startsWith('We plan one more visit in 4 weeks to adjust the medication'));
               // Under DBP follow-up the visit names the titration as one of its purposes.
               a.S.dbpFollowUp='dbp'; assert.ok(line().includes('recheck mood and safety, and adjust the medication started or changed today until the dose is stable'), line());
               // With no medication block in the plan the box changes nothing.
               a.S.dbpFollowUp='pcp'; a.S.rtcInterval=''; a.S.comorbidInPlan.clear();
-              assert.ok(line().startsWith('No routine DBP visits are planned;')); } },
+              assert.ok(line().startsWith('We have not scheduled routine DBP follow-up')); } },
   { name: 'note: psychiatry is referred by exception, with the reason stated',
     setup(S){ S.diagStatus='confirmed'; S.ageGroup='schoolAge'; ['adhd_combined','anxiety','depression'].forEach(k=>{S.comorbid.add(k);S.comorbidInPlan.add(k);}); },
     check(a){ const m=()=>a.generateNote().main;

@@ -933,6 +933,14 @@
    "type": "flag",
    "values": []
   },
+  "antipsychoticRx": {
+   "type": "flag",
+   "values": []
+  },
+  "menstruates": {
+   "type": "flag",
+   "values": []
+  },
   "pcpOmit": {
    "type": "many",
    "values": [
@@ -954,6 +962,13 @@
     "gi",
     "growth",
     "adhd",
+    "antipsychotic",
+    "painSource",
+    "cycle",
+    "diet",
+    "pica",
+    "seizures",
+    "hearing",
     "tNewConcern",
     "tBehavior",
     "tDocs",
@@ -987,6 +1002,13 @@
     "gi",
     "growth",
     "adhd",
+    "antipsychotic",
+    "painSource",
+    "cycle",
+    "diet",
+    "pica",
+    "seizures",
+    "hearing",
     "tNewConcern",
     "tBehavior",
     "tDocs",
