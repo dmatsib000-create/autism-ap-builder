@@ -20,6 +20,7 @@
 //   npm test                     golden lane then this lane
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { makeApp } from './harness.mjs';
 
 // { name, setup(S), check(app) } — check throws on failure.
@@ -1069,6 +1070,49 @@ const CASES = [
               const r=a.decodeSelections('APB1;dbpFollowUp=pcp;pcpOmit=tDocs,notARow;pcpFirst=tBehavior,tRegress;pcpExtra=typed', {dbpFollowUp:['pcp','dbp'],pcpOmit:ids,pcpFirst:ids});
               assert.deepEqual([...r.state.pcpOmit], ['tDocs']); assert.deepEqual([...r.state.pcpFirst], ['tBehavior','tRegress']);
               assert.deepEqual(r.ignored, ['pcpOmit','pcpExtra'], 'an unknown row id and the typed field are refused'); } },
+  // ── IEP letter: every co-occurring diagnosis the letter NAMES has an impact line ──
+  // The diagnosis paragraph says each one "can affect school functioning as described
+  // below". With no need ticked, the only impact lines are diagnosis-based, so a named
+  // diagnosis with none means the promise is broken (the gap this guards: ADHD named,
+  // nothing below it).
+  { name: 'IEP impact: each named co-occurring diagnosis prints a line, on every age band',
+    setup(S){},
+    check(){
+      const html=readFileSync(new URL('../autism-ap-builder.html', import.meta.url),'utf8');
+      const keys=[...html.matchAll(/data-key="comorbid" value="([a-z_]+)"/g)].map(m=>m[1]);
+      assert.ok(keys.length>20, 'comorbid checkboxes found');
+      let named=0;
+      for(const age of ['preschool','schoolAge','adolescent','youngAdult']) for(const status of ['confirmed','ruleOut']) for(const k of keys){
+        const a=makeApp(); a.S.ageGroup=age; a.S.diagStatus=status; a.S.schoolDoc='iep_needed';
+        a.S.comorbid.add(k); a.S.traumaIncludeInIEP=true;
+        const c=a._iepLetterContent();
+        if(!c.coDxs.length) continue; // not named in this letter (gi, arfid_suspected)
+        named++;
+        assert.equal(c.impacts.length, 1, `${k} (${age}, ${status}) is named but has ${c.impacts.length} impact lines`);
+        assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(c.impacts[0]), `${k}: no em dash, curly quote or square bracket in an impact line`);
+      }
+      assert.ok(named>=8*20, 'the loop reached the named diagnoses');
+    } },
+  { name: 'IEP impact: trauma prints no line and no label without the per-letter opt-in',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('trauma'); },
+    check(a){ const c=a._iepLetterContent(); assert.equal(c.coDxs.length,0); assert.equal(c.impacts.length,0);
+              a.S.traumaIncludeInIEP=true; const d=a._iepLetterContent(); assert.equal(d.coDxs.length,1); assert.match(d.impacts[0],/^Stress response: /); assert.ok(!/trauma/i.test(d.impacts[0])); } },
+  { name: 'IEP impact: suspected ADHD never borrows confirmed wording; confirmed wins when both are ticked',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('adhd_suspected'); },
+    check(a){ let i=a._iepLetterContent().impacts; assert.equal(i.length,1); assert.match(i[0],/is suspected and has not been confirmed/); assert.ok(!/ADHD can affect/.test(i[0]));
+              a.S.comorbid.add('adhd_hyperactive'); i=a._iepLetterContent().impacts; assert.equal(i.length,1); assert.match(i[0],/^Activity level and impulse control: ADHD can affect/); } },
+  { name: 'IEP impact: feeding-skill safety sentence prints only when that PFD domain is ticked, never for suspected',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('pfd_chronic'); },
+    check(a){ const line=()=>a._iepLetterContent().impacts.join('\n');
+              assert.ok(!/safe eating|school nurse/.test(line()), 'no domain ticked: no safety sentence');
+              a.S.pfdDomains.add('medical'); assert.match(line(),/school nurse should confirm/); assert.ok(!/safe eating/.test(line()));
+              a.S.pfdDomains.add('skill'); assert.match(line(),/safe eating at school/); assert.ok(!/school nurse should confirm/.test(line()));
+              a.S.comorbid.delete('pfd_chronic'); a.S.comorbid.add('pfd_suspected');
+              assert.match(line(),/has not been confirmed/); assert.ok(!/safe eating at school/.test(line()), 'stale domains do not reach a suspected line');
+              const c=a._iepLetterContent(); assert.ok(c.accomBeh.some(x=>/^Feeding \(evaluation pending\)/.test(x))); assert.ok(!c.accomBeh.some(x=>/oral-motor|dysphagia/.test(x))); } },
+  { name: 'IEP impact: the depression safety screen never reaches the letter',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('depression'); S.depressionSafety='positive'; S.schoolSvc.add('counseling'); },
+    check(a){ const t=a.generateIEPLetterPlain(); assert.match(t,/Mood and energy: /); assert.ok(!/suicid|self-harm|safety screen|positive/i.test(t)); } },
 ];
 
 

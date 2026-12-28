@@ -11,9 +11,9 @@ I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Stud
 
 Specifically, I am requesting that the IEP Team convene to review and update the current IEP in light of the findings described below, together with the eligibility categories I would ask the team to consider and the services and accommodations I recommend.
 
-They were referred to this clinic for evaluation of concerns in behavioral regulation and sensory processing. That evaluation documented an anxiety disorder, which affects educational performance. Autism spectrum disorder was considered and criteria were not met.
+They were referred to this clinic for evaluation of concerns in behavioral regulation and sensory processing. That evaluation documented an anxiety disorder, which can affect educational performance. Autism spectrum disorder was considered and criteria were not met.
 
-The functional impairments described below were directly observed at this evaluation and stand on their own. Under IDEA, eligibility rests on whether the district's evaluation identifies a disability that adversely affects educational performance and creates a need for specially designed instruction; a medical diagnosis is neither required for that determination nor sufficient to establish it (34 C.F.R. §300.8). I hope the findings below are useful to the team, whose evaluation will draw on sources I do not have, including the school's own observations of this student across the day.
+The functional findings described below were documented at this evaluation and stand on their own. Under IDEA, eligibility rests on whether the district's evaluation identifies a disability that adversely affects educational performance and creates a need for specially designed instruction; a medical diagnosis is neither required for that determination nor sufficient to establish it (34 C.F.R. §300.8). I hope the findings below are useful to the team, whose evaluation will draw on sources I do not have, including the school's own observations of this student across the day.
 
 Speech-language pathology, occupational therapy, and physical therapy are related services available under any eligibility category (34 C.F.R. §300.34). The sensory findings described here support those services whichever category the team determines.
 
@@ -23,6 +23,7 @@ EDUCATIONAL IMPACT
 The findings below affect educational performance and require specialized support in the school setting:
   • Behavior: Difficulty with emotional regulation and behavioral compliance that interrupts instruction for this student and peers; inflexibility with routine changes and transitions that causes significant distress and limits engagement with non-preferred tasks.
   • Sensory processing: Sensory processing differences that interfere with the ability to sustain attention, remain regulated, and access the curriculum in a typical classroom environment.
+  • Anxiety: An anxiety disorder can lead a student to avoid or withdraw from situations that feel threatening, such as speaking in class, tests, unfamiliar activities, or less-structured times of day, and can reduce concentration, work completion, and attendance. It does not always show as stated worry; it may show as physical complaints, irritability, avoidance, or shutting down, and can be mistaken for a behavior problem.
 
 ────────────────────────────────────────────────────────────
 REQUEST FOR IEP TEAM MEETING

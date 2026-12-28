@@ -5702,7 +5702,9 @@ function _iepLetterContent(){
     language_disorder:'a language disorder',dcd:'Developmental Coordination Disorder (motor dyspraxia)',
     sleep_disorder:'a sleep disorder',arfid:'Avoidant/Restrictive Food Intake Disorder (ARFID)',epilepsy:'a seizure disorder (epilepsy)',
     pfd_chronic:'Pediatric Feeding Disorder, chronic (R63.32)',pfd_acute:'Pediatric Feeding Disorder, acute (R63.31)',pfd_suspected:'Pediatric Feeding Disorder, suspected — interdisciplinary evaluation pending (R63.30)',
-    catatonia:'catatonia (active features, F06.1)',catatonia_history:'a history of catatonia (F06.1 by history)',
+    // No ICD code on the catatonia labels: the impact line explains the condition, and a bare
+    // psychiatric code in a cumulative school file tells a teacher nothing (council 2026-12-28).
+    catatonia:'catatonia (active features)',catatonia_history:'a history of catatonia',
     trauma:'additional psychosocial history with ongoing impact on emotional regulation and stress response',
   };
   const coDxs=[];
@@ -5741,12 +5743,15 @@ function _iepLetterContent(){
   ruleOutDxRest+=!coDxs.length
     ? ' did not establish a single unifying medical diagnosis.'
     : coDxs.length===1
-    ? ` documented ${coDxs[0]}, which affects educational performance.`
-    : ` documented the following diagnoses, each of which affects educational performance: ${coDxs.join('; ')}.`;
+    ? ` documented ${coDxs[0]}, which can affect educational performance.`
+    : ` documented the following diagnoses, each of which can affect educational performance: ${coDxs.join('; ')}.`;
   // The one mention, and it goes last. Stated as a fact in passing rather than as
   // the subject of the paragraph.
   ruleOutDxRest+=' Autism spectrum disorder was considered and criteria were not met.';
-  const ruleOutDxPivot='The functional impairments described below were directly observed at this evaluation and stand on their own. Under IDEA, eligibility rests on whether the district\'s evaluation identifies a disability that adversely affects educational performance and creates a need for specially designed instruction; a medical diagnosis is neither required for that determination nor sufficient to establish it (34 C.F.R. §300.8). I hope the findings below are useful to the team, whose evaluation will draw on sources I do not have, including the school\'s own observations of this student across the day.';
+  // "documented", not "directly observed": the diagnosis-based impact lines below (and the
+  // family-reported safety line) describe things the physician did not observe (council 2026-12-28,
+  // amending the 2026-08-21 wording).
+  const ruleOutDxPivot='The functional findings described below were documented at this evaluation and stand on their own. Under IDEA, eligibility rests on whether the district\'s evaluation identifies a disability that adversely affects educational performance and creates a need for specially designed instruction; a medical diagnosis is neither required for that determination nor sufficient to establish it (34 C.F.R. §300.8). I hope the findings below are useful to the team, whose evaluation will draw on sources I do not have, including the school\'s own observations of this student across the day.';
 
   // Related-services note (SLP/OT/PT council amendment). Once autism is off the table,
   // sensory, motor, and communication findings are routinely dismissed by teams on the
@@ -5813,9 +5818,39 @@ function _iepLetterContent(){
   // the profile, so "These conditions" contradicts the paragraph above it.
   const impactLead=ruledOut
     ? 'The findings below affect educational performance and require specialized support in the school setting:'
-    : 'These conditions result in the following challenges that require specialized support in the educational setting:';
+    : 'These conditions are associated with the following challenges that require specialized support in the educational setting:';
   const impacts=[];
   if(S.needsComm.size) impacts.push('Communication: Significant difficulty with verbal and nonverbal communication, including understanding classroom instructions, expressing needs, and participating in peer conversation and group activities.');
+  // ─── Diagnosis-based impact lines (council 2026-12-28, independent voices) ─────────
+  // The diagnosis paragraph says each co-occurring diagnosis "can affect school functioning as
+  // described below", so EVERY key in coLabels must print a line here (tests/unit.mjs holds
+  // that). The tool records no classroom observation for any of these diagnoses, so each line is
+  // a general statement about the condition ("can"), a status the click records (suspected,
+  // history, features at this visit), or a request. Never "affects", never "the family reports",
+  // and nothing about treatment, medication taken, or symptom content: no control records those.
+  // Language sits right after Communication because its short form says "described above"; the
+  // rest are grouped after the observed-need lines so what was seen at the evaluation stays
+  // apart from what a diagnosis predicts.
+  if(S.comorbid.has('language_disorder')){
+    const commLine=S.needsComm.size>0;
+    // The autism contrast is dropped when autism has been ruled out.
+    const sep=ruledOut?'':', separate from the social communication differences of autism,';
+    const notAsd=ruledOut?'':', and is not explained by autism alone';
+    const preSentence=['nonverbal','singleWord','phrase'].includes(S.langLevel);
+    // "affects vocabulary..." is indicative on purpose: it states what the diagnosis is
+    // (the checkbox reads "distinct from ASD"), not what happens at school.
+    impacts.push('Language: '+(
+      !commLine
+        ? (preschool
+          ? 'A language disorder'+sep+' can affect understanding directions and simple questions, learning new words and concepts, combining words into sentences, and following stories and group activities. These difficulties can limit participation in classroom routines, play with other children, and early learning activities.'
+          : 'A language disorder'+sep+' can affect understanding spoken directions and classroom discussion, learning and using new vocabulary, putting ideas into sentences when speaking and writing, and understanding what is read. These difficulties can limit how much instruction the student takes in and how fully the student can show what has been learned, across subjects.')
+        // A student not yet using sentences: no "written expression" or "what is read".
+        : preSentence
+        ? 'In addition to the communication difficulties described above, a language disorder affects the understanding and use of words and sentences, which can affect learning new vocabulary and concepts across the school day.'
+        : preschool
+        ? 'In addition to the communication difficulties described above, a language disorder affects vocabulary and sentence building themselves'+notAsd+'. This can affect learning new words and concepts and following stories and early literacy activities.'
+        : 'In addition to the communication difficulties described above, a language disorder affects vocabulary, grammar, and sentence structure themselves'+notAsd+'. This can affect learning the vocabulary of each subject, understanding what is read, and written expression.'));
+  }
   if(S.needsSocial.size) impacts.push('Social understanding: Difficulty with social comprehension, perspective-taking, and peer interaction that limits meaningful participation in group academic and social activities.');
   if(S.needsBehavior.size){
     const bp=[];
@@ -5851,6 +5886,94 @@ function _iepLetterContent(){
   // Teens only: the checkbox's examples (errands, transit) are teen skills. No separate transition
   // paragraph (maintainer decision 2026-09-26); the line itself points to the transition plan.
   if(S.needsAdaptive.has('commIndependence')&&isTeenPlus()) impacts.push('Community living skills: The family reports that the student needs support with routines outside the home, such as finding the way to familiar places, completing errands, and using transportation. These skills are appropriate for the IEP team to address through community-based instruction and the student\'s transition plan.');
+  // Active catatonia leads the group: it is the one line with a same-day instruction.
+  // "currently has features" is what the checkbox records; treatment is not recorded.
+  if(S.comorbid.has('catatonia')) impacts.push('Catatonia: The student currently has features of catatonia, a medical condition. It can cause marked slowing, difficulty starting or completing movements and tasks, reduced speech, and reduced eating, drinking, and self-care, and these can vary from day to day. These changes are not willful and should not be treated as a behavior problem; pressing the student to respond can make them worse. The team may need to adjust attendance expectations, the length of the school day, and academic demands until the student has improved, in coordination with the family and the student\'s clinicians. If these features worsen at school, or the student stops eating or drinking, the family should be told the same day.');
+  if(hasADHD()){
+    const combined=S.comorbid.has('adhd_combined')||(S.comorbid.has('adhd_inattentive')&&S.comorbid.has('adhd_hyperactive'));
+    const inatt=combined||S.comorbid.has('adhd_inattentive');
+    const hyper=combined||S.comorbid.has('adhd_hyperactive');
+    if(!hasConfirmedADHD()){
+      // The checkbox reads "confounding variables / insufficient data", so the line cannot say
+      // an evaluation is under way. No presentation split for a diagnosis not yet made.
+      impacts.push('Attention and activity level: ADHD is suspected and has not been confirmed. If difficulties with attention, activity level, or impulse control are seen at school, they can affect '
+        +(preschool?'participation in group learning activities':'participation in instruction and completion of work')
+        +'. Teacher observations and rating scales would help clarify this question.');
+    } else {
+      const attn=preschool
+        ? 'attending during group activities and adult-led instruction, following directions, and staying with an activity until it is finished'
+        : 'sustaining attention during instruction and independent work, following multi-step directions, '+(isTeenPlus()?'organizing materials, managing time, and completing and turning in assignments':'organizing materials, and completing assignments');
+      const act=preschool
+        ? 'sitting for group time, waiting, taking turns, and moving safely between activities'
+        : 'remaining seated, waiting for a turn, and holding back impulsive responses during instruction and group work';
+      const head=inatt&&hyper?'Attention, activity level, and impulse control':inatt?'Attention and organization':'Activity level and impulse control';
+      const close=preschool
+        ? 'These difficulties can limit participation in early learning activities.'
+        : inatt
+        ? 'These difficulties can reduce access to instruction and the amount of work completed, even when the student understands the material.'
+        : 'These difficulties can interrupt learning and peer interaction even when the student knows what is expected, and are not a matter of choice.';
+      impacts.push(head+': ADHD can affect '+(inatt&&hyper?attn+', as well as '+act:inatt?attn:act)+'. '+close);
+    }
+  }
+  if(S.comorbid.has('anxiety')) impacts.push('Anxiety: An anxiety disorder can lead a student to avoid or withdraw from situations that feel threatening, '
+    +(preschool?'such as separating from a caregiver at arrival, joining group activities, or trying new activities, and can reduce participation in learning activities'
+      :'such as speaking in class, tests, unfamiliar activities, or less-structured times of day, and can reduce concentration, work completion, and attendance')
+    +'. It does not always show as stated worry; it may show as physical complaints, irritability, avoidance, or shutting down, and can be mistaken for a behavior problem.');
+  // Nothing from the depression safety screen (S.depressionSafety) may ever reach this letter.
+  if(S.comorbid.has('depression')) impacts.push('Mood and energy: Depression can lower energy, motivation, and concentration, slow the pace of work, and reduce participation in activities, including ones the student usually enjoys. It may show as irritability, withdrawal from classmates, or a drop in work completion or attendance rather than visible sadness, and can be mistaken for lack of effort. Staff who notice a marked change in the student\'s mood or participation should let the family know.');
+  // Describes what staff will see, not what the student thinks: the checkbox covers
+  // "obsessive-compulsive features" and records no symptom content.
+  if(S.comorbid.has('ocd')) impacts.push('Obsessive-compulsive symptoms: OCD can take up time and attention during the school day, slow the start and completion of work (for example through rereading, rewriting, or checking), delay transitions and arrival, and lead to avoidance of particular materials, places, or activities. These symptoms are often not visible to staff'
+    +(S.needsBehavior.has('rigidity')?', are not a matter of choice, and are separate from the preference for sameness and routine described under Behavior.':' and are not a matter of choice.')
+    +' Stopping these actions abruptly usually increases distress, so the response at school is best agreed with the family and the student\'s clinicians.');
+  // Same opt-in as the diagnosis label; the word "trauma" stays out, as it does in the label.
+  if(S.comorbid.has('trauma')&&S.traumaIncludeInIEP) impacts.push('Stress response: Because of the history noted above, the student may become watchful, withdrawn, or quickly upset, particularly with unexpected change, raised voices, or disciplinary situations. A predictable routine, a consistent trusted adult, and calm responses support learning; the details of that history are not needed to provide this support.');
+  // One line for all feeding diagnoses. It stays on intake, energy and participation; utensil and
+  // container mechanics belong to the self-care wording. ARFID mechanism and weight/nutrition
+  // detail stay out of the school letter.
+  {
+    const arfid=S.comorbid.has('arfid');
+    const pfdConfirmed=S.comorbid.has('pfd_chronic')||S.comorbid.has('pfd_acute');
+    const pfdAcute=S.comorbid.has('pfd_acute')&&!S.comorbid.has('pfd_chronic'); // chronic wins, as in the note
+    const pfdSusp=S.comorbid.has('pfd_suspected')&&!pfdConfirmed;
+    // "or behavior" would contradict the PFD psychosocial tick ("mealtime behavioral refusal").
+    const notChoice='not a matter of choice, pickiness, or defiance';
+    // True by definition of ARFID; stops staff assuming anorexia in a teenager.
+    const notWeight=isTeenPlus()?'not related to concerns about weight or body shape':'';
+    const meals=preschool?'at snack and mealtimes':'at lunch and snack';
+    const energy=preschool?'energy, mood, and participation in play and learning later in the day':'energy and stamina for learning later in the day';
+    const foodActs=', and can limit participation in the cafeteria and in class activities that involve food.';
+    let f='';
+    if(arfid&&pfdConfirmed){
+      f='ARFID and pediatric feeding disorder'+(pfdAcute?', the second of which is recent and may change,':'')+' together mean that the range and amount of food the student eats is very limited, for medical and developmental reasons and not as a matter of choice, pickiness, or defiance'+(notWeight?', and '+notWeight:'')
+        +'. During the school day this can mean eating little or nothing '+meals+' and needing more time and adult support at meals, which can lower '+energy+foodActs;
+    } else if(arfid){
+      f='ARFID is a feeding and eating diagnosis in which the range or amount of food the student will eat is very limited; this is '+notChoice+(notWeight?', and is '+notWeight:'')
+        +'. During the school day it can mean eating little or nothing '+meals+', which can lower '+energy+foodActs
+        +(pfdSusp?' A pediatric feeding disorder is also under evaluation.':'');
+    } else if(pfdConfirmed){
+      f='Pediatric feeding disorder'+(pfdAcute?', which is recent in this student and may change,':'')+' means that eating or drinking enough, or managing a typical range of foods and textures, is difficult for medical or developmental reasons; this is '+notChoice
+        +'. During the school day it can mean needing more time and adult support '+meals+' and eating less than '+(preschool?'other children':'classmates')+', which can lower '+energy+'.';
+    } else if(pfdSusp){
+      // Asserts no impact for a diagnosis not yet made; domains are not recorded for suspected.
+      f='Feeding difficulties are under evaluation, and a pediatric feeding disorder has not been confirmed. Until that evaluation is complete, limited eating at lunch or snack should not be assumed to be a matter of choice, pickiness, or defiance, and the family should be asked whether any mealtime precautions apply at school. Mealtime observations from school staff would help the evaluation.';
+    }
+    // Safety wording only where the clinician ticked the matching PFD domain. The skill tick
+    // reads "oral-motor dysfunction, sensory-motor disorganization", so chewing and swallowing
+    // are examples ("such as"), not a recorded finding.
+    if(pfdConfirmed){
+      if(S.pfdDomains.has('skill')) f+=' Feeding skills, such as chewing and swallowing, are part of this student\'s feeding difficulty, so safe eating at school may depend on food texture, positioning, or closer adult supervision; the specifics should come from the family and the feeding team.';
+      else if(S.pfdDomains.has('medical')) f+=' A medical factor contributes to this student\'s feeding difficulty; the school nurse should confirm with the family whether any mealtime precautions apply at school.';
+    }
+    if(f) impacts.push('Eating and mealtimes: '+f);
+  }
+  if(S.comorbid.has('sleep_disorder')) impacts.push('Sleep and daytime alertness: A sleep disorder can leave the student short of sleep, which can reduce daytime alertness, attention, memory for new material, and emotional regulation, '+(isTeenPlus()?'particularly during morning classes, ':'')+'and can lead to late arrival or absences. Tiredness may show as irritability, restlessness, or inattention rather than visible sleepiness, and may vary from day to day.');
+  // The tool records no seizure type, control or medication: "where prescribed" asserts nothing
+  // about this student, and the last sentence hands the specifics to the student's clinicians.
+  if(S.comorbid.has('epilepsy')) impacts.push('Seizure disorder: Seizures and the recovery period after them can cause missed learning time and, for some time afterward, tiredness, slowed thinking, and difficulty remembering recently taught material. Anti-seizure medication, where prescribed, can also affect alertness, attention, and processing speed. How much the school day is affected depends on the seizure type and how well seizures are controlled, which the student\'s clinicians can describe.');
+  // A watch-and-report line, deliberately not an impact claim. Skipped when active features are
+  // also ticked: the active line already carries the same-day instruction.
+  if(S.comorbid.has('catatonia_history')&&!S.comorbid.has('catatonia')) impacts.push('Health monitoring: The student had a past episode of catatonia, a treatable medical condition, and this letter does not describe a current limitation at school on that basis. A new and marked slowing of movement, freezing, loss of speech, or decline in eating, drinking, or self-care seen at school should be reported to the family the same day and should not be handled as a behavior problem.');
   if(S.comorbid.has('ld_reading')) impacts.push('Reading: A specific learning disability in reading affecting access to grade-level text and reading-dependent tasks across content areas.');
   if(S.comorbid.has('ld_math')) impacts.push('Mathematics: A specific learning disability in mathematics affecting computation, problem-solving, and access to grade-level math curriculum.');
   if(S.comorbid.has('ld_written')) impacts.push('Written expression: A specific learning disability in written expression affecting the ability to produce written work at grade level.');
@@ -6165,12 +6288,15 @@ function _iepLetterContent(){
     : 'Anxiety: designated calm-down space, graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance, advance notice before schedule changes');
   if(S.needsComm.size) accomBeh.push('Communication: AAC device access if applicable, visual and written directions in addition to verbal instructions, SLP consultation for classroom communication accommodations');
   if(S.comorbid.has('language_disorder')) accomBeh.push('Language: simplified verbal instructions, extended response time'+(S.needsComm.size?'':', written directions provided alongside verbal'));
-  if(S.comorbid.has('ocd')) accomBeh.push('OCD: extended time on all tasks (ritual-related processing demands); access to alternative materials or approaches where symmetry or contamination concerns arise; reduced timed task pressure; brief counselor check-ins available for reassurance-seeking during transitions');
+  if(S.comorbid.has('ocd')) accomBeh.push('OCD: extended time on all tasks (ritual-related processing demands); access to alternative materials or approaches where obsessive-compulsive symptoms interfere with a task; reduced timed task pressure; brief counselor check-ins during transitions');
   if(S.comorbid.has('epilepsy')) accomBeh.push('Seizure disorder: individualized seizure action plan on file with school nurse; trained staff for emergency medication administration if applicable; post-ictal recovery accommodations (quiet rest space, reduced academic demands following a seizure event); activity restrictions per physician guidance');
   if(S.comorbid.has('sleep_disorder')) accomBeh.push('Sleep disorder: teacher awareness of fatigue-related impact on attention and regulation; flexible pacing during periods of significant sleep disruption; consideration of reduced homework load during acute sleep disturbance periods');
   if(S.comorbid.has('arfid')) accomBeh.push('ARFID: permission to bring safe foods from home for all meals and snacks; no staff pressure to eat school-provided foods; cafeteria seating accommodation away from aversive food stimuli; school nurse and 504 coordinator awareness of dietary restrictions and emergency contacts');
   const hasPFD=S.comorbid.has('pfd_chronic')||S.comorbid.has('pfd_acute')||S.comorbid.has('pfd_suspected');
-  if(hasPFD) accomBeh.push('Pediatric Feeding Disorder: extended mealtime duration to accommodate oral-motor processing; adaptive utensils or positioning supports as recommended by feeding therapy team; permission to bring foods prepared to tolerated texture or presentation; staff awareness that mealtime difficulty is medical and developmental, not behavioral non-compliance; nurse health plan documenting any dysphagia precautions or choking risk protocols; SLP and/or OT feeding consultation to guide school mealtime support');
+  // A suspected diagnosis must not get the confirmed wording (oral-motor processing, dysphagia
+  // precautions): the impact line above says it has not been confirmed.
+  if(hasPFD&&!(S.comorbid.has('pfd_chronic')||S.comorbid.has('pfd_acute'))) accomBeh.push('Feeding (evaluation pending): extended mealtime as needed; permission to bring foods from home; no staff pressure to eat; school nurse to ask the family whether any mealtime precautions apply while the evaluation is pending');
+  else if(hasPFD) accomBeh.push('Pediatric Feeding Disorder: extended mealtime duration to accommodate oral-motor processing; adaptive utensils or positioning supports as recommended by feeding therapy team; permission to bring foods prepared to tolerated texture or presentation; staff awareness that mealtime difficulty is medical and developmental, not behavioral non-compliance; nurse health plan documenting any dysphagia precautions or choking risk protocols; SLP and/or OT feeding consultation to guide school mealtime support');
   if(!hasPFD&&!S.comorbid.has('arfid')&&(S.feeding||S.needsAdaptive.has('feeding_adl'))) accomBeh.push('Feeding and mealtime: permission to bring preferred foods from home; no staff pressure to try unfamiliar or non-preferred foods; extended mealtime time to accommodate selectivity or slow intake; cafeteria seating away from high-noise areas where possible; teacher awareness that '+(ruledOut?'this pattern of food selectivity is sensory-based and not volitional':'food selectivity in ASD is sensory-based and not volitional'));
   if(S.needsBehavior.has('pica')) accomBeh.push('Pica safety: environmental safety audit of all classrooms, hallways, and areas the student accesses; non-food items secured or removed from reach; direct staff supervision during all transitions, unstructured periods, and mealtimes; school nurse notified with emergency action plan for suspected ingestion; cafeteria staff briefed; mouthing or ingestion incidents documented and reported to family same-day');
   if(S.needsBehavior.has('smearing')) accomBeh.push('Toileting and hygiene support: a consistent, private toileting and clean-up routine with visual step-by-step supports; proactively scheduled bathroom breaks rather than waiting for requests; staff trained to respond calmly, matter-of-factly, and without drawing peer attention; coordination with the student\'s medical bowel-management plan; a behavior support plan addressing the function identified through functional behavior assessment; incidents handled discreetly and communicated with the family to preserve the student\'s dignity');
@@ -6261,6 +6387,11 @@ function generateIEPLetterHTML(){
        CSS variables in pasted HTML. Same rationale as the #92400e color literal. */
     h+=`<div style="background:#fef3c7;border-left:4px solid #d97706;padding:10px 14px;margin-bottom:12px;border-radius:0 4px 4px 0;font-size:12px;color:#92400e;line-height:1.5">⚠️ This letter includes trauma context. Confirm the family has consented to share this with the school district before sending.</div>`;
   }
+  // Preview only, like the trauma banner above; never in the copied text. A reminder, not a
+  // gate: the only way to leave one of these out of the letter is to untick the diagnosis.
+  if(['depression','ocd','catatonia','catatonia_history'].some(k=>S.comorbid.has(k))){
+    h+=`<div style="background:#fef3c7;border-left:4px solid #d97706;padding:10px 14px;margin-bottom:12px;border-radius:0 4px 4px 0;font-size:12px;color:#92400e;line-height:1.5">⚠️ This letter names a sensitive diagnosis (depression, OCD or catatonia, including a past episode). Confirm the family, and the student where appropriate, want it shared with the school district before sending.</div>`;
+  }
   h+=`<div class="aba-doc">`;
   h+=`<div class="iep-notice">On-screen reminder, not part of the letter: this is supporting documentation the family submits alongside their own written request. Under IDEA the parent or guardian must also send the district a brief separate written request. This notice does not appear in the copied or pasted versions.</div>`;
   h+=`<h3>PHYSICIAN RECOMMENDATION FOR SPECIAL EDUCATION SERVICES</h3>`;
@@ -6282,7 +6413,7 @@ function generateIEPLetterHTML(){
     if(c.levelLabel) dxPara+=`, classified as ${e(c.levelLabel)}`;
     if(c.specStr) dxPara+=` (${e(c.specStr)})`;
     dxPara+=S.diagStatus==='confirmed'?', confirmed at the evaluation referenced above.':', as documented at the evaluation referenced above.';
-    if(c.coDxs.length) dxPara+=` In addition, ${ph('{Student Name}')} carries the following co-occurring diagnoses, each of which contributes to the educational challenges described below: ${e(c.coDxs.join('; '))}.`;
+    if(c.coDxs.length) dxPara+=` In addition, ${ph('{Student Name}')} carries the following co-occurring diagnoses, each of which can affect school functioning as described below: ${e(c.coDxs.join('; '))}.`;
     if(c.priorTestingCite) dxPara+=e(c.priorTestingCite);
   }
   h+=`<p>${dxPara}</p>`;
@@ -6389,7 +6520,7 @@ function generateIEPLetterPlain(){
     if(c.levelLabel) dxPara+=`, classified as ${c.levelLabel}`;
     if(c.specStr) dxPara+=` (${c.specStr})`;
     dxPara+=S.diagStatus==='confirmed'?', confirmed at the evaluation referenced above.':', as documented at the evaluation referenced above.';
-    if(c.coDxs.length) dxPara+=` In addition, ${pSub} ${v3('carries')} the following co-occurring diagnoses, each of which contributes to the educational challenges described below: ${c.coDxs.join('; ')}.`;
+    if(c.coDxs.length) dxPara+=` In addition, ${pSub} ${v3('carries')} the following co-occurring diagnoses, each of which can affect school functioning as described below: ${c.coDxs.join('; ')}.`;
     if(c.priorTestingCite) dxPara+=c.priorTestingCite;
   }
   t+=dxPara+'\n\n';
@@ -6485,7 +6616,7 @@ async function copyIEPLetter(format){
         if(c.levelLabel) dxPara+=`, classified as ${e(c.levelLabel)}`;
         if(c.specStr) dxPara+=` (${e(c.specStr)})`;
         dxPara+=S.diagStatus==='confirmed'?', confirmed at the evaluation referenced above.':', as documented at the evaluation referenced above.';
-        if(c.coDxs.length) dxPara+=` In addition, {Student Name} carries the following co-occurring diagnoses, each of which contributes to the educational challenges described below: ${e(c.coDxs.join('; '))}.`;
+        if(c.coDxs.length) dxPara+=` In addition, {Student Name} carries the following co-occurring diagnoses, each of which can affect school functioning as described below: ${e(c.coDxs.join('; '))}.`;
         if(c.priorTestingCite) dxPara+=e(c.priorTestingCite);
       }
       h+=`<p style="margin-bottom:10px">${dxPara}</p>`;
