@@ -5701,7 +5701,7 @@ function _iepLetterContent(){
     ld_suspected:'a specific learning disability (suspected, pending psychoeducational evaluation)',
     language_disorder:'a language disorder',dcd:'Developmental Coordination Disorder (motor dyspraxia)',
     sleep_disorder:'a sleep disorder',arfid:'Avoidant/Restrictive Food Intake Disorder (ARFID)',epilepsy:'a seizure disorder (epilepsy)',
-    pfd_chronic:'Pediatric Feeding Disorder, chronic (R63.32)',pfd_acute:'Pediatric Feeding Disorder, acute (R63.31)',pfd_suspected:'Pediatric Feeding Disorder, suspected — interdisciplinary evaluation pending (R63.30)',
+    pfd_chronic:'Pediatric Feeding Disorder, chronic (R63.32)',pfd_acute:'Pediatric Feeding Disorder, acute (R63.31)',pfd_suspected:'Pediatric Feeding Disorder, suspected, interdisciplinary evaluation pending (R63.30)',
     // No ICD code on the catatonia labels: the impact line explains the condition, and a bare
     // psychiatric code in a cumulative school file tells a teacher nothing (council 2026-12-28).
     catatonia:'catatonia (active features)',catatonia_history:'a history of catatonia',
@@ -5714,6 +5714,10 @@ function _iepLetterContent(){
     // Default OFF: keeps trauma in the A&P note (medical chart) but out of the
     // IEP letter, which becomes part of the cumulative educational record.
     if(k==='trauma' && !S.traumaIncludeInIEP) return;
+    // Confirmed wins over suspected, as it does in the impact line: naming both would have the
+    // letter call the same diagnosis established and pending in one sentence.
+    if(k==='adhd_suspected' && hasConfirmedADHD()) return;
+    if(k==='pfd_suspected' && (S.comorbid.has('pfd_chronic')||S.comorbid.has('pfd_acute'))) return;
     coDxs.push(coLabels[k]);
   });
 
@@ -5817,7 +5821,9 @@ function _iepLetterContent(){
   // On a ruled-out letter the whole argument is that no single condition accounts for
   // the profile, so "These conditions" contradicts the paragraph above it.
   const impactLead=ruledOut
-    ? 'The findings below affect educational performance and require specialized support in the school setting:'
+    // "bear on", not "affect ... and require": a suspected or history-only diagnosis line
+    // below states no current limitation, and this lead-in must stay true of every line.
+    ? 'The findings below bear on educational performance and on the support needed in the school setting:'
     : 'These conditions are associated with the following challenges that require specialized support in the educational setting:';
   const impacts=[];
   if(S.needsComm.size) impacts.push('Communication: Significant difficulty with verbal and nonverbal communication, including understanding classroom instructions, expressing needs, and participating in peer conversation and group activities.');
@@ -5945,7 +5951,7 @@ function _iepLetterContent(){
     const foodActs=', and can limit participation in the cafeteria and in class activities that involve food.';
     let f='';
     if(arfid&&pfdConfirmed){
-      f='ARFID and pediatric feeding disorder'+(pfdAcute?', the second of which is recent and may change,':'')+' together mean that the range and amount of food the student eats is very limited, for medical and developmental reasons and not as a matter of choice, pickiness, or defiance'+(notWeight?', and '+notWeight:'')
+      f='ARFID and pediatric feeding disorder'+(pfdAcute?', the second of which is recent and may change,':'')+' together mean that the range and amount of food the student eats is very limited, for medical and developmental reasons; this is '+notChoice+(notWeight?', and is '+notWeight:'')
         +'. During the school day this can mean eating little or nothing '+meals+' and needing more time and adult support at meals, which can lower '+energy+foodActs;
     } else if(arfid){
       f='ARFID is a feeding and eating diagnosis in which the range or amount of food the student will eat is very limited; this is '+notChoice+(notWeight?', and is '+notWeight:'')
@@ -6282,13 +6288,16 @@ function _iepLetterContent(){
     ? 'Note to clinician: The "with intellectual disability" specifier is checked but no ID severity (Mild, Moderate, Severe) is selected in the Cognitive Profile section of the tool. Please select a severity so accommodation recommendations specific to the level of intellectual disability render correctly in this letter.'
     : '';
   const accomBeh=[];
-  if(hasConfirmedADHD()||S.comorbid.has('adhd_suspected')) accomBeh.push('Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks');
+  // Suspected-only ADHD gets low-cost classroom supports, not the confirmed request: the
+  // impact line above says the diagnosis has not been confirmed.
+  if(hasConfirmedADHD()) accomBeh.push('Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks');
+  else if(S.comorbid.has('adhd_suspected')) accomBeh.push('Attention (ADHD suspected, not confirmed): preferential seating away from distractors, chunked assignments with check-ins, and movement breaks as needed while this question is clarified');
   if(S.comorbid.has('anxiety')) accomBeh.push(S.emotionalReg
     ? 'Anxiety: graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance'
     : 'Anxiety: designated calm-down space, graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance, advance notice before schedule changes');
   if(S.needsComm.size) accomBeh.push('Communication: AAC device access if applicable, visual and written directions in addition to verbal instructions, SLP consultation for classroom communication accommodations');
   if(S.comorbid.has('language_disorder')) accomBeh.push('Language: simplified verbal instructions, extended response time'+(S.needsComm.size?'':', written directions provided alongside verbal'));
-  if(S.comorbid.has('ocd')) accomBeh.push('OCD: extended time on all tasks (ritual-related processing demands); access to alternative materials or approaches where obsessive-compulsive symptoms interfere with a task; reduced timed task pressure; brief counselor check-ins during transitions');
+  if(S.comorbid.has('ocd')) accomBeh.push('OCD: extended time where obsessive-compulsive symptoms slow the work; access to alternative materials or approaches where they interfere with a task; reduced timed task pressure; brief counselor check-ins during transitions');
   if(S.comorbid.has('epilepsy')) accomBeh.push('Seizure disorder: individualized seizure action plan on file with school nurse; trained staff for emergency medication administration if applicable; post-ictal recovery accommodations (quiet rest space, reduced academic demands following a seizure event); activity restrictions per physician guidance');
   if(S.comorbid.has('sleep_disorder')) accomBeh.push('Sleep disorder: teacher awareness of fatigue-related impact on attention and regulation; flexible pacing during periods of significant sleep disruption; consideration of reduced homework load during acute sleep disturbance periods');
   if(S.comorbid.has('arfid')) accomBeh.push('ARFID: permission to bring safe foods from home for all meals and snacks; no staff pressure to eat school-provided foods; cafeteria seating accommodation away from aversive food stimuli; school nurse and 504 coordinator awareness of dietary restrictions and emergency contacts');
@@ -6296,6 +6305,9 @@ function _iepLetterContent(){
   // A suspected diagnosis must not get the confirmed wording (oral-motor processing, dysphagia
   // precautions): the impact line above says it has not been confirmed.
   if(hasPFD&&!(S.comorbid.has('pfd_chronic')||S.comorbid.has('pfd_acute'))) accomBeh.push('Feeding (evaluation pending): extended mealtime as needed; permission to bring foods from home; no staff pressure to eat; school nurse to ask the family whether any mealtime precautions apply while the evaluation is pending');
+  // Oral-motor and dysphagia wording only where the feeding-skill domain is ticked, matching
+  // the impact line; otherwise the nurse asks the family which precautions apply.
+  else if(hasPFD&&!S.pfdDomains.has('skill')) accomBeh.push('Pediatric Feeding Disorder: extended mealtime duration; permission to bring foods prepared to tolerated texture or presentation; staff awareness that mealtime difficulty is medical and developmental, not behavioral non-compliance; school nurse to confirm with the family whether any mealtime precautions apply; mealtime supports as recommended by the feeding therapy team');
   else if(hasPFD) accomBeh.push('Pediatric Feeding Disorder: extended mealtime duration to accommodate oral-motor processing; adaptive utensils or positioning supports as recommended by feeding therapy team; permission to bring foods prepared to tolerated texture or presentation; staff awareness that mealtime difficulty is medical and developmental, not behavioral non-compliance; nurse health plan documenting any dysphagia precautions or choking risk protocols; SLP and/or OT feeding consultation to guide school mealtime support');
   if(!hasPFD&&!S.comorbid.has('arfid')&&(S.feeding||S.needsAdaptive.has('feeding_adl'))) accomBeh.push('Feeding and mealtime: permission to bring preferred foods from home; no staff pressure to try unfamiliar or non-preferred foods; extended mealtime time to accommodate selectivity or slow intake; cafeteria seating away from high-noise areas where possible; teacher awareness that '+(ruledOut?'this pattern of food selectivity is sensory-based and not volitional':'food selectivity in ASD is sensory-based and not volitional'));
   if(S.needsBehavior.has('pica')) accomBeh.push('Pica safety: environmental safety audit of all classrooms, hallways, and areas the student accesses; non-food items secured or removed from reach; direct staff supervision during all transitions, unstructured periods, and mealtimes; school nurse notified with emergency action plan for suspected ingestion; cafeteria staff briefed; mouthing or ingestion incidents documented and reported to family same-day');

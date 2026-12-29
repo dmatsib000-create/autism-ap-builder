@@ -11,7 +11,7 @@ I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Stud
 
 Specifically, I am requesting that the IEP Team convene to review and update the current IEP in light of the findings described below.
 
-She has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 3 (requiring very substantial support), confirmed at the evaluation referenced above. In addition, she carries the following co-occurring diagnoses, each of which can affect school functioning as described below: a language disorder; a sleep disorder; Avoidant/Restrictive Food Intake Disorder (ARFID); Pediatric Feeding Disorder, suspected — interdisciplinary evaluation pending (R63.30).
+She has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 3 (requiring very substantial support), confirmed at the evaluation referenced above. In addition, she carries the following co-occurring diagnoses, each of which can affect school functioning as described below: a language disorder; a sleep disorder; Avoidant/Restrictive Food Intake Disorder (ARFID); Pediatric Feeding Disorder, suspected, interdisciplinary evaluation pending (R63.30).
 
 ────────────────────────────────────────────────────────────
 EDUCATIONAL IMPACT

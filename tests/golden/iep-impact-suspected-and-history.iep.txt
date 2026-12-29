@@ -11,7 +11,7 @@ I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Stud
 
 Specifically, I am requesting a comprehensive multidisciplinary evaluation to determine eligibility for special education services. Florida allows 60 calendar days from written parental consent for that evaluation, with the exclusions the rule provides. The findings supporting that request are set out below.
 
-She has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 1 (requiring support), confirmed at the evaluation referenced above. In addition, she carries the following co-occurring diagnoses, each of which can affect school functioning as described below: Attention-Deficit/Hyperactivity Disorder (suspected, under evaluation); depression; Pediatric Feeding Disorder, suspected — interdisciplinary evaluation pending (R63.30); a history of catatonia.
+She has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 1 (requiring support), confirmed at the evaluation referenced above. In addition, she carries the following co-occurring diagnoses, each of which can affect school functioning as described below: Attention-Deficit/Hyperactivity Disorder (suspected, under evaluation); depression; Pediatric Feeding Disorder, suspected, interdisciplinary evaluation pending (R63.30); a history of catatonia.
 
 ────────────────────────────────────────────────────────────
 EDUCATIONAL IMPACT
@@ -41,7 +41,7 @@ The following accommodations have broad evidence support across the autism spect
   • Visual supports (format calibrated to developmental level and literacy): pictorial schedule and visual transition cues for younger or non-reading students; written agenda, task checklists, or digital planner for older or verbal students — visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation across the autism spectrum
 
 Behavioral and Emotional Accommodations:
-  • Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks
+  • Attention (ADHD suspected, not confirmed): preferential seating away from distractors, chunked assignments with check-ins, and movement breaks as needed while this question is clarified
   • Feeding (evaluation pending): extended mealtime as needed; permission to bring foods from home; no staff pressure to eat; school nurse to ask the family whether any mealtime precautions apply while the evaluation is pending
 
 ────────────────────────────────────────────────────────────

@@ -1091,8 +1091,41 @@ const CASES = [
         assert.equal(c.impacts.length, 1, `${k} (${age}, ${status}) is named but has ${c.impacts.length} impact lines`);
         assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(c.impacts[0]), `${k}: no em dash, curly quote or square bracket in an impact line`);
       }
-      assert.ok(named>=8*20, 'the loop reached the named diagnoses');
+      // gi and arfid_suspected are the only boxes the letter does not name.
+      assert.equal(named, 8*(keys.length-2), 'every other comorbid box is named on every band and status');
     } },
+  // Two boxes at a time: a confirmed diagnosis and its suspected twin must not both be named,
+  // and no pair may leave the letter naming diagnoses with nothing below them.
+  { name: 'IEP impact: pairs of diagnoses keep the promise; confirmed wins over suspected in the name list',
+    setup(S){},
+    check(){
+      const html=readFileSync(new URL('../autism-ap-builder.html', import.meta.url),'utf8');
+      const keys=[...html.matchAll(/data-key="comorbid" value="([a-z_]+)"/g)].map(m=>m[1]);
+      for(let i=0;i<keys.length;i++) for(let j=i+1;j<keys.length;j++){
+        const a=makeApp(); a.S.ageGroup='schoolAge'; a.S.diagStatus='confirmed'; a.S.schoolDoc='iep_needed';
+        a.S.comorbid.add(keys[i]); a.S.comorbid.add(keys[j]); a.S.traumaIncludeInIEP=true;
+        const c=a._iepLetterContent(), pair=keys[i]+'+'+keys[j];
+        if(c.coDxs.length) assert.ok(c.impacts.length>=1&&c.impacts.length<=c.coDxs.length, `${pair}: ${c.coDxs.length} named, ${c.impacts.length} lines`);
+        const names=c.coDxs.join(' | ');
+        assert.ok(!(/suspected/.test(names)&&c.coDxs.length===2&&/Attention-Deficit.*Attention-Deficit|Feeding Disorder.*Feeding Disorder/.test(names)), `${pair}: confirmed and suspected both named`);
+        assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(names+c.impacts.join(' ')+c.accomBeh.join(' ')), `${pair}: no em dash, curly quote or square bracket`);
+      }
+    } },
+  { name: 'IEP accommodations follow the diagnosis status: suspected ADHD, PFD without the skill domain, OCD without symptom content',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('adhd_suspected'); S.comorbid.add('pfd_chronic'); S.comorbid.add('ocd'); },
+    check(a){ let b=a._iepLetterContent().accomBeh.join('\n');
+              assert.match(b,/Attention \(ADHD suspected, not confirmed\)/); assert.ok(!/extended time on assessments/.test(b));
+              assert.ok(!/oral-motor|dysphagia|ritual|symmetry|contamination/.test(b));
+              a.S.pfdDomains.add('skill'); a.S.comorbid.add('adhd_inattentive'); b=a._iepLetterContent().accomBeh.join('\n');
+              assert.match(b,/dysphagia precautions/); assert.match(b,/Attention: extended time on assessments/); assert.ok(!/ADHD suspected/.test(b)); } },
+  // The reminder is for the clinician. It lives in the preview builder only; the Word copy is
+  // built inside a click handler this lane cannot call, so the source check covers it.
+  { name: 'IEP sensitive-diagnosis reminder: preview only, never in the pasted letter',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('ocd'); },
+    check(a){ assert.match(a.generateIEPLetterHTML(),/names a sensitive diagnosis/); assert.ok(!/sensitive diagnosis/.test(a.generateIEPLetterPlain()));
+              const html=readFileSync(new URL('../autism-ap-builder.html', import.meta.url),'utf8');
+              assert.equal(html.split('names a sensitive diagnosis').length-1, 1, 'the reminder is written once, in the preview builder');
+              a.S.comorbid.delete('ocd'); assert.ok(!/sensitive diagnosis/.test(a.generateIEPLetterHTML())); } },
   { name: 'IEP impact: trauma prints no line and no label without the per-letter opt-in',
     setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('trauma'); },
     check(a){ const c=a._iepLetterContent(); assert.equal(c.coDxs.length,0); assert.equal(c.impacts.length,0);

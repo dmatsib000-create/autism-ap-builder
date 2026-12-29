@@ -1667,7 +1667,7 @@ Default behavior: trauma is **omitted** from the IEP letter even when present in
 
 `autism-ap-builder.html:5814–5985` builds the `impacts` array, which becomes the "Educational Impact" section on all three letter surfaces. There are two kinds of line, and they are kept apart on purpose.
 
-**Lead-in (`impactLead`).** On an autism letter: "These conditions are associated with the following challenges that require specialized support in the educational setting:". It read "result in" until the 2026-12-28 council; "result in" asserts a cause over lines that now say "can". The rule-out lead-in is unchanged.
+**Lead-in (`impactLead`).** On an autism letter: "These conditions are associated with the following challenges that require specialized support in the educational setting:". It read "result in" until the 2026-12-28 council; "result in" asserts a cause over lines that now say "can". The rule-out lead-in reads "The findings below bear on educational performance and on the support needed in the school setting:" (changed 2026-12-29, see the follow-up below).
 
 #### Lines for needs the clinician ticked (seen at the evaluation)
 
@@ -1719,6 +1719,15 @@ Never "affects", never "the family reports" (no control records a family report 
 - **Suspected PFD** gets its own "Feeding (evaluation pending)" accommodation in place of the confirmed one (oral-motor processing, dysphagia precautions), which contradicted "has not been confirmed".
 - **OCD accommodation** no longer names "symmetry or contamination concerns" or "reassurance-seeking", which the tool does not record.
 - **On-screen reminder** (preview only, never copied) when depression, OCD, catatonia or a past episode is ticked, asking the clinician to confirm the family, and the student where appropriate, want it shared. It is a reminder, not a gate: the only way to leave one of these out of the letter is to untick the diagnosis.
+
+**Code-review follow-up, 2026-12-29** (maintainer asked for every review finding to be fixed; this wording was not put to the council, so it is open to the maintainer's edit):
+
+- **Rule-out lead-in** now reads "The findings below bear on educational performance and on the support needed in the school setting:". The earlier "affect educational performance and require specialized support" was false when the only line below it was a suspected or history-only diagnosis.
+- **Confirmed wins in the name list.** `adhd_suspected` is not named when a confirmed ADHD presentation is ticked, and `pfd_suspected` is not named when chronic or acute PFD is ticked, so the letter never calls one diagnosis both established and pending. The `pfd_suspected` label lost its em dash.
+- **Suspected-only ADHD** gets its own "Attention (ADHD suspected, not confirmed)" accommodation (seating, chunked work, movement breaks as needed) with no extended-time request. This is the IEP letter only; the note's own accommodation list is a different reader and is unchanged.
+- **Confirmed PFD accommodation** carries the oral-motor, adaptive-utensil and dysphagia wording only when the feeding-skill domain is ticked; otherwise the school nurse confirms with the family whether any mealtime precautions apply.
+- **OCD accommodation** no longer says "ritual-related processing demands".
+- **Tests** (`tests/unit.mjs`): every pair of diagnoses is checked, the accommodation gates above are pinned, and the on-screen reminder is held to the preview builder.
 
 **Left open for the maintainer** (the council's unresolved questions): whether a clinician should be able to leave a diagnosis line out (controlled seizures, a mild sleep problem); whether depression, OCD and catatonia need a real opt-in like trauma's; whether a fully recovered history of catatonia should be named in a school letter by default; that active catatonia is named twice in the diagnosis paragraph (specifier and label); that depression and catatonia have no accommodation line; that the `adhd_suspected` label still says "under evaluation"; and that the `ocd` checkbox ("OCD / obsessive-compulsive features") prints as the full disorder.
 
@@ -1790,7 +1799,9 @@ The double gate is important: suspected ID alone (`withSuspectedID`) does not pr
 | `comorbid.has('ocd')` | Extended time, alternative materials, reduced timed pressure |
 | `comorbid.has('epilepsy')` | Seizure action plan, post-ictal recovery |
 | `comorbid.has('arfid')` | Safe-food permission, no staff pressure |
-| `comorbid.has('pfd_*')` | Extended mealtime, adaptive utensils, oral-motor/dysphagia protocols |
+| `comorbid.has('pfd_chronic'/'pfd_acute')` | Extended mealtime, texture permission, nurse check with family; adaptive utensils and oral-motor/dysphagia protocols only with `pfdDomains.has('skill')` |
+| `comorbid.has('pfd_suspected')` alone | "Feeding (evaluation pending)": extended mealtime, foods from home, nurse asks family about precautions |
+| `adhd_suspected` without a confirmed presentation | "Attention (ADHD suspected, not confirmed)": seating, chunked work, movement breaks; no extended time |
 | `S.feeding && !pfd && !arfid` | Preferred-food permission, extended time |
 | `needsBehavior.has('pica')` | Environmental safety audit, direct supervision, emergency action plan |
 | `needsBehavior.has('smearing')` | Toileting and hygiene support: private routine, scheduled breaks, matter-of-fact staff response, coordination with the medical bowel plan. **Discreet by audience** — framed as toileting/hygiene with no graphic label in the school record (the A&P note and ABA letter name it clinically; the IEP letter does not). |
