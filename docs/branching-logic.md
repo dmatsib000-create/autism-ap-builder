@@ -1846,7 +1846,7 @@ Every line carries its own review request, "with the family at least as often as
 
 **Open questions for the maintainer** (raised by the council, not built):
 
-- The Transition supports line has no in-line "ongoing" wording, so when that bullet is copied alone the lead's protection does not travel with it.
+- The Transition supports line had no in-line "ongoing" wording, so when that bullet was copied alone the lead's protection did not travel with it. **Maintainer, 2026-12-29: fixed.** The bullet now ends "This is an ongoing support and is not meant to be faded as the student does well."
 - `visualItem` says visual supports reduce "transition anxiety". **Maintainer, 2026-12-29: leave it;** the lead already calls these supports an ongoing need.
 - The counseling goal for depression says "coordinated with outpatient treatment". **Maintainer, 2026-12-29: leave it;** a diagnosis implies treatment. OCD has no counseling goal (still open).
 - The Emotional regulation line keeps its calm-down space and no-penalty break pass with no planned return. The psychiatrist and parent reviewer both said to leave it: it serves recovery from overload, not avoidance.

@@ -1145,7 +1145,7 @@ const CASES = [
               assert.ok(!/other accommodations/.test(c.accomMHLead), 'Safety supervision is itself written to be reduced');
               // Rigidity moves the schedule into Transition supports: the lead must follow it there.
               a.S.needsBehavior.add('rigidity'); a.S.emotionalReg=true; c=a._iepLetterContent();
-              assert.ok(c.accomBeh.some(x=>/^Transition supports:/.test(x))); assert.ok(!/daily schedule/.test(c.accomMHLead));
+              assert.ok(c.accomBeh.some(x=>/^Transition supports:.*This is an ongoing support and is not meant to be faded as the student does well\.$/.test(x)), 'the bullet says so itself: it is copied alone into the plan'); assert.ok(!/daily schedule/.test(c.accomMHLead));
               assert.match(c.accomMHLead,/Visual supports, advance notice of changes, transition supports, and regulation supports elsewhere/);
               assert.ok(c.accomBeh.some(x=>/^Emotional regulation: access to a designated calm-down space/.test(x)), 'the regulation line is left alone');
               // Autism ruled out, depression only, no supporting finding: nothing ongoing prints, so the lead claims nothing.
