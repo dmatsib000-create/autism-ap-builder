@@ -26,6 +26,7 @@ Centralized bibliography for `autism-ap-builder.html` and its companion docs.
 - [§9 Education law — IDEA and Florida ESE rules](#9-education-law--idea-and-florida-ese-rules)
 - [§10 Toe walking & gait](#10-toe-walking--gait)
 - [§11 Primary care hand-back](#11-primary-care-hand-back)
+- [§12 School accommodation of anxiety and OCD](#12-school-accommodation-of-anxiety-and-ocd)
 
 ---
 
@@ -534,6 +535,30 @@ National Institute of Mental Health. **Ask Suicide-Screening Questions (ASQ) Too
 - **Not from this source:** the local services named in `tSuicide` (UF Psychiatric Hospital (Vista), Meridian, SMA, Charlie Health, the Community Action Treatment team and its number, myflfamilies.com/catt). Those are the attending's list for this region (2026-11-13) and were not independently checked. The toolkit's accuracy in autistic youth, and any screen for a child under 10 or one who does not use speech, are not established in the sources read; the `mood` row says to ask the child and caregiver and names no tool for them.
 - **Also supports (toolkit materials page, <https://www.nimh.nih.gov/research/research-conducted-at-nimh/asq-toolkit-materials>, read 2026-11-12):** "designed to screen medical patients", "a free resource for use in medical settings"; "four brief suicide screening questions" ("four yes/no questions") that take "20 seconds to administer"; the BSSA is "conducted by a trained clinician" (social workers, nurse practitioners, physician assistants, physicians and others); the pathway figure labels the BSSA "10-15 minutes" (figure text, not body text); "Any patient that screens positive, regardless of disposition, should be given the Patient Resource List." Used for the plain-language `mood` and `tSuicide` rows.
 - **Verified:** 2026-11-13, the six outpatient documents listed above, downloaded from nimh.nih.gov; materials page 2026-11-12 (Claude session).
+
+---
+
+## 12. School accommodation of anxiety and OCD
+
+Design rationale for the IEP letter's "Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms" group. **Neither source is quoted or cited in any patient-facing output, and no number from either prints.**
+
+### `[conroy-2022]` — school staff accommodations for anxious students
+
+Conroy K, Greif Green J, Phillips K, Poznanski B, Coxe S, Kendall PC, Comer JS. **School-Based Accommodations and Supports for Anxious Youth: Benchmarking Reported Practices Against Expert Perspectives.** *J Clin Child Adolesc Psychol.* 2022;51(4):419-427. doi:10.1080/15374416.2020.1723601 (PMID 32078389)
+
+- **Used for:** branching-logic.md §10.12 (`accomMH` council record, 2026-12-29).
+- **Supports the claim:** school staff commonly use anxiety supports that experts rate as promoting avoidance (92.5% of 134 surveyed staff used at least one), which is why the Anxiety line asks for supports that help the student take part and for review.
+- **Limits:** a survey of staff practice against expert ratings; it does not measure student outcomes.
+- **Verified:** abstract and bibliographic details read on PubMed, PMID 32078389, on 2026-12-29 (Claude session). **Abstract only; full text not read.** Maintainer initials pending.
+
+### `[hermida-barros-2024]` — family accommodation in OCD, meta-analysis
+
+Hermida-Barros L, Primé-Tous M, García-Delgar B, et al. **Family accommodation in obsessive-compulsive disorder: An updated systematic review and meta-analysis.** *Neurosci Biobehav Rev.* 2024;161:105678. doi:10.1016/j.neubiorev.2024.105678 (PMID 38621516)
+
+- **Used for:** branching-logic.md §10.12 (`accomMH` rule 5 and council record, 2026-12-29); inline comment above `accomMH` in autism-ap-builder.html ("the evidence is family data").
+- **Supports the claim:** family accommodation correlates with OCD severity (r = 0.42 across 108 studies) and falls with cognitive behavioral therapy.
+- **Limits, which shaped the wording:** family data, not school data, and a correlation. Baseline family accommodation did not predict treatment change (g = -0.03). The council therefore barred any letter sentence saying that school accommodation worsens OCD.
+- **Verified:** abstract and bibliographic details read on PubMed, PMID 38621516, on 2026-12-29 (Claude session). **Abstract only; full text not read.** Maintainer initials pending.
 
 ---
 

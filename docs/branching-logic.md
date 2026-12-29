@@ -765,7 +765,7 @@ A second Set, `S.comorbidInPlan`, filters which comorbidities appear in the Plan
 | `pfd_suspected` | Z03.89 | "PFD (suspected)" | Own "Feeding (evaluation pending)" accommodation, not the confirmed wording; impact line asserts nothing as established | `ruleGI` |
 | `gi` | various (K59 etc.) | "Gastrointestinal concerns" | GI/dietitian referral; behavioral feeding support | `ruleGI` |
 | `catatonia` | F06.1 | Listed in specifiers + comorbidities | Named without the ICD code; "Catatonia" impact line (not willful, do not press, same-day notice). No accommodation line | — |
-| `catatonia_history` | F06.1 (by history) | Listed in specifiers | Named without the ICD code; "Health monitoring" watch-and-report line, not an impact claim | — |
+| `catatonia_history` | F06.1 (by history) | Listed in specifiers | **Not in the IEP letter at all** (no name, no line, no on-screen reminder; maintainer decision 2026-12-29). Stays in the A&P note and the primary care list (`tCatatonia`) | — |
 
 ### 6.2 Mutex and auto-population
 
@@ -1689,7 +1689,7 @@ The diagnosis paragraph says of the co-occurring diagnoses: "each of which can a
 The tool records no classroom observation for any of these diagnoses, so each line is limited to three kinds of statement:
 
 1. a general statement about the condition, in "can" ("ADHD can affect ...");
-2. a status the click itself records (suspected, a past episode, features present at this visit, a ticked PFD domain);
+2. a status the click itself records (suspected, features present at this visit, a ticked PFD domain);
 3. a request (teacher observations, tell the family the same day).
 
 Never "affects", never "the family reports" (no control records a family report for these), and nothing about treatment, medication taken, or symptom content, because no control records them. The one indicative, "a language disorder affects vocabulary, grammar, and sentence structure themselves", states what the diagnosis is (the checkbox reads "distinct from ASD"), not what happens at school.
@@ -1708,7 +1708,7 @@ Never "affects", never "the family reports" (no control records a family report 
 | Eating and mealtimes | `arfid`, `pfd_chronic`, `pfd_acute`, or `pfd_suspected` | **One line for all feeding diagnoses.** ARFID; confirmed PFD; both together (one merged sentence); or suspected PFD alone, which asserts no impact ("has not been confirmed") and asks for mealtime observations. Acute PFD (without chronic) adds "recent ... and may change". Adolescent and young adult ARFID adds "not related to concerns about weight or body shape". Preschool wording for meals and energy. A safety sentence prints only when the matching `pfdDomains` box is ticked on a confirmed PFD: `skill` gives the texture / positioning / supervision sentence, `medical` without `skill` asks the school nurse to confirm precautions. ARFID mechanism and weight or nutrition detail stay out |
 | Sleep and daytime alertness | `comorbid.has('sleep_disorder')` | Adolescent and young adult add "particularly during morning classes" |
 | Seizure disorder | `comorbid.has('epilepsy')` | One wording. "Anti-seizure medication, where prescribed" asserts nothing about this student; the last sentence hands seizure type and control to the student's clinicians, because the tool records neither |
-| Health monitoring | `comorbid.has('catatonia_history') && !comorbid.has('catatonia')` | A watch-and-report line, deliberately not an impact claim: "this letter does not describe a current limitation at school on that basis" |
+| (none) | `comorbid.has('catatonia_history')` | No line and no name. A past episode of catatonia was a "Health monitoring" watch-and-report line from 2026-12-28 until the maintainer took it out of the school letter on 2026-12-29: with no current limitation at school it belongs in the medical record only |
 | SLD (confirmed) | `comorbid.has('ld_reading' \| 'ld_math' \| 'ld_written')` | Domain-specific SLD impact |
 | SLD (suspected) | `comorbid.has('ld_suspected')` + no confirmed domains | Recommend psychoed eval to characterize domain |
 
@@ -1718,7 +1718,7 @@ Never "affects", never "the family reports" (no control records a family report 
 - **Catatonia labels** no longer carry "F06.1": the impact line explains the condition, and a bare psychiatric code tells a teacher nothing.
 - **Suspected PFD** gets its own "Feeding (evaluation pending)" accommodation in place of the confirmed one (oral-motor processing, dysphagia precautions), which contradicted "has not been confirmed".
 - **OCD accommodation** no longer names "symmetry or contamination concerns" or "reassurance-seeking", which the tool does not record.
-- **On-screen reminder** (preview only, never copied) when depression, OCD, catatonia or a past episode is ticked, asking the clinician to confirm the family, and the student where appropriate, want it shared. It is a reminder, not a gate: the only way to leave one of these out of the letter is to untick the diagnosis.
+- **On-screen reminder** (preview only, never copied) when depression, OCD or active catatonia is ticked (a past episode no longer reaches the letter, 2026-12-29), asking the clinician to confirm the family, and the student where appropriate, want it shared. It is a reminder, not a gate: the only way to leave one of these out of the letter is to untick the diagnosis.
 
 **Code-review follow-up, 2026-12-29** (maintainer asked for every review finding to be fixed; this wording was not put to the council, so it is open to the maintainer's edit):
 
@@ -1729,7 +1729,7 @@ Never "affects", never "the family reports" (no control records a family report 
 - **OCD accommodation** no longer says "ritual-related processing demands".
 - **Tests** (`tests/unit.mjs`): every pair of diagnoses is checked, the accommodation gates above are pinned, and the on-screen reminder is held to the preview builder.
 
-**Left open for the maintainer** (the council's unresolved questions): whether a clinician should be able to leave a diagnosis line out (controlled seizures, a mild sleep problem); whether depression, OCD and catatonia need a real opt-in like trauma's; whether a fully recovered history of catatonia should be named in a school letter by default; that active catatonia is named twice in the diagnosis paragraph (specifier and label); that depression and catatonia have no accommodation line; that the `adhd_suspected` label still says "under evaluation"; and that the `ocd` checkbox ("OCD / obsessive-compulsive features") prints as the full disorder.
+**Left open for the maintainer** (the council's unresolved questions): whether a clinician should be able to leave a diagnosis line out (controlled seizures, a mild sleep problem); that active catatonia is named twice in the diagnosis paragraph (specifier and label); that active catatonia has no accommodation line; that the `adhd_suspected` label still says "under evaluation"; and that the `ocd` checkbox ("OCD / obsessive-compulsive features") prints as the full disorder. **Settled by the maintainer on 2026-12-29:** no new opt-ins for depression, OCD or active catatonia (trauma's stays); a past episode of catatonia leaves the school letter; depression gets an accommodation line (§10.12).
 
 ### 10.11 Service rationale blocks
 
@@ -1794,9 +1794,7 @@ The double gate is important: suspected ID alone (`withSuspectedID`) does not pr
 | Trigger | Accommodation |
 |---|---|
 | `comorbid.has('adhd_*')` | Extended time, preferential seating, chunked assignments |
-| `comorbid.has('anxiety')` | Calm-down space, graduated support, flexible deadlines |
 | `comorbid.has('trauma') && traumaIncludeInIEP` | Trauma-informed protocols |
-| `comorbid.has('ocd')` | Extended time, alternative materials, reduced timed pressure |
 | `comorbid.has('epilepsy')` | Seizure action plan, post-ictal recovery |
 | `comorbid.has('arfid')` | Safe-food permission, no staff pressure |
 | `comorbid.has('pfd_chronic'/'pfd_acute')` | Extended mealtime, texture permission, nurse check with family; adaptive utensils and oral-motor/dysphagia protocols only with `pfdDomains.has('skill')` |
@@ -1819,6 +1817,42 @@ The double gate is important: suspected ID alone (`withSuspectedID`) does not pr
 | `comorbid.has('ld_written')` | Speech-to-text, keyboarding, extended time |
 | `comorbid.has('ld_math')` | Calculator, manipulatives, graph paper |
 | `comorbid.has('ld_suspected')` | Interim extended time + chunking pending eval results |
+
+**`accomMH`, `accomMHHeading`, `accomMHLead`: supports for anxiety, mood and OCD** (council 2026-12-29). Anxiety, OCD and depression no longer sit in `accomBeh`. They print as their own group directly after it, on all three surfaces (`IEP_SHARED_FIELDS` holds all three fields).
+
+Why a separate group: these three supports are meant to be reviewed and stepped down, and the autism supports are not. In one list, a "reduce" clause on three lines colours its neighbours, and the Transition supports and Emotional regulation lines are neighbours.
+
+| Piece | Trigger | What it says |
+|---|---|---|
+| Heading | any of the three | "Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms", naming only those ticked. Never "Short-Term" or "Reduce": a team told at the outset that a support is temporary may decline to write it |
+| Lead | any of the three | "The supports below are meant to be reviewed and reduced as the student improves, by the team with the family. This applies only to this group." Then one sentence naming the ongoing supports **this letter actually prints** (daily schedule, visual supports, advance notice of changes, transition supports, regulation supports): "...meet an ongoing need; a student doing well with them in place is a sign they are working, not a reason to remove them." The sentence is dropped when none prints. It never says "the other accommodations", because Safety supervision is itself written to be reduced |
+| Anxiety | `comorbid.has('anxiety')` | One version (the `emotionalReg` split is gone). Supports that help the student take part: a brief break in an agreed quiet place with a planned return, a smaller first step, a new date whenever a deadline moves with the work still completed. Preschool has its own examples (goodbye routine, familiar adult nearby). "Calm-down space" and "advance notice" left this line: advance notice always prints elsewhere (`schedItem` or Transition supports), and an open-ended calm space under Anxiety works as escape |
+| OCD | `comorbid.has('ocd')` | Extra time for a defined period, reviewed, "rather than left open-ended". A request that staff agree with the family, "and with the student's treating clinician where there is one", how to respond, "neither joining in nor stopping the student abruptly". A holding sentence until then: "respond calmly and briefly, in writing or visually if that helps". No discipline. "Alternative materials" and "reduced timed task pressure" were removed as open-ended avoidance |
+| Mood and energy | `comorbid.has('depression')` | New. "during a period of low mood, shown at school by a drop in energy, participation, or work completion, or when the family reports a change": a temporary cut in the amount of work (expectations unchanged), catch-up dates, support to keep attending and taking part, a check-in about the school day with one named adult chosen with the student, and a stepped return |
+
+Every line carries its own review request, "with the family at least as often as report cards or progress reports go home", because schools copy single bullets into the plan's accommodation grid, where the heading and lead are lost.
+
+**Rules for anyone editing these lines** (`tests/unit.mjs` pins them):
+
+1. No number and no interval. The maintainer's draft said "every 6 to 8 weeks"; no source supports it, so the review point is the school's own reporting cycle, which IEP, 504-only and preschool families all have.
+2. Every step-down is the team's decision with the family, and a support can be stepped back up.
+3. Nothing asserts that the student is in treatment, has a treating clinician, or is in a current episode. No click records these.
+4. No instruction for staff to withhold reassurance or block a repeated action on their own. An autistic student repeats a question for many reasons, and staff cannot tell a compulsion from a checkbox.
+5. No sentence saying that school accommodation worsens OCD. The evidence in hand is family data and a correlation `[hermida-barros-2024]`. The purpose is carried by "rather than left open-ended".
+6. Nothing from the depression safety screen.
+7. "Repeated actions", not "routine": this letter uses "routine" for autistic sameness.
+
+**Decided by council, 2026-12-29** (independent voices, three rounds, 15 runs: child and adolescent psychiatrist, ESE director, DBP attending, school psychologist, autistic parent reviewer). Final scores for the package were 88 to 91 of 100, below the 95 threshold, with no veto tripped. The evidence behind the direction of travel is `[conroy-2022]` (school staff commonly use avoidance-oriented anxiety supports) and `[hermida-barros-2024]`; neither is quoted in the letter. Owner rulings on the last splits: the ESE director chose the review phrase and the "Mood and energy" heading; the psychiatrist chose the holding sentence, the depression trigger, and "with support to keep attending and taking part" over "staying in class ... rather than being excused", which the parent reviewer showed could be used to refuse a needed absence. The lead keeps "reviewed and reduced" by three voices to two; the two preferred "reviewed and adjusted as the student's needs change".
+
+**Open questions for the maintainer** (raised by the council, not built):
+
+- The Transition supports line has no in-line "ongoing" wording, so when that bullet is copied alone the lead's protection does not travel with it.
+- `visualItem` says visual supports reduce "transition anxiety" (and carries an em dash), which now sits near a group that says anxiety supports are reduced.
+- The counseling goal for depression says "coordinated with outpatient treatment", which asserts treatment no click records. OCD has no counseling goal.
+- The Emotional regulation line keeps its calm-down space and no-penalty break pass with no planned return. The psychiatrist and parent reviewer both said to leave it: it serves recovery from overload, not avoidance.
+- Whether the OCD extra time needs a note that statewide-test accommodations are a separate team decision.
+- The depression line uses school-age wording ("assignments") on a preschool letter.
+- Not addressed, by the maintainer's instruction: controlled seizures and mild sleep problems.
 
 ### 10.13 Specifier edge cases
 

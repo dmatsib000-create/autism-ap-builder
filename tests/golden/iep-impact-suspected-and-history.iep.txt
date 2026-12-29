@@ -11,7 +11,7 @@ I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Stud
 
 Specifically, I am requesting a comprehensive multidisciplinary evaluation to determine eligibility for special education services. Florida allows 60 calendar days from written parental consent for that evaluation, with the exclusions the rule provides. The findings supporting that request are set out below.
 
-She has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 1 (requiring support), confirmed at the evaluation referenced above. In addition, she carries the following co-occurring diagnoses, each of which can affect school functioning as described below: Attention-Deficit/Hyperactivity Disorder (suspected, under evaluation); depression; Pediatric Feeding Disorder, suspected, interdisciplinary evaluation pending (R63.30); a history of catatonia.
+She has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 1 (requiring support), confirmed at the evaluation referenced above. In addition, she carries the following co-occurring diagnoses, each of which can affect school functioning as described below: Attention-Deficit/Hyperactivity Disorder (suspected, under evaluation); depression; Pediatric Feeding Disorder, suspected, interdisciplinary evaluation pending (R63.30).
 
 ────────────────────────────────────────────────────────────
 EDUCATIONAL IMPACT
@@ -21,7 +21,6 @@ These conditions are associated with the following challenges that require speci
   • Attention and activity level: ADHD is suspected and has not been confirmed. If difficulties with attention, activity level, or impulse control are seen at school, they can affect participation in instruction and completion of work. Teacher observations and rating scales would help clarify this question.
   • Mood and energy: Depression can lower energy, motivation, and concentration, slow the pace of work, and reduce participation in activities, including ones the student usually enjoys. It may show as irritability, withdrawal from classmates, or a drop in work completion or attendance rather than visible sadness, and can be mistaken for lack of effort. Staff who notice a marked change in the student's mood or participation should let the family know.
   • Eating and mealtimes: Feeding difficulties are under evaluation, and a pediatric feeding disorder has not been confirmed. Until that evaluation is complete, limited eating at lunch or snack should not be assumed to be a matter of choice, pickiness, or defiance, and the family should be asked whether any mealtime precautions apply at school. Mealtime observations from school staff would help the evaluation.
-  • Health monitoring: The student had a past episode of catatonia, a treatable medical condition, and this letter does not describe a current limitation at school on that basis. A new and marked slowing of movement, freezing, loss of speech, or decline in eating, drinking, or self-care seen at school should be reported to the family the same day and should not be handled as a behavior problem.
 
 ────────────────────────────────────────────────────────────
 REQUEST FOR SPECIAL EDUCATION EVALUATION
@@ -43,6 +42,10 @@ The following accommodations have broad evidence support across the autism spect
 Behavioral and Emotional Accommodations:
   • Attention (ADHD suspected, not confirmed): preferential seating away from distractors, chunked assignments with check-ins, and movement breaks as needed while this question is clarified
   • Feeding (evaluation pending): extended mealtime as needed; permission to bring foods from home; no staff pressure to eat; school nurse to ask the family whether any mealtime precautions apply while the evaluation is pending
+
+Supports for Mood:
+The supports below are meant to be reviewed and reduced as the student improves, by the team with the family. This applies only to this group. The daily schedule, visual supports, and advance notice of changes elsewhere in this letter meet an ongoing need; a student doing well with them in place is a sign they are working, not a reason to remove them.
+  • Mood and energy: during a period of low mood, shown at school by a drop in energy, participation, or work completion, or when the family reports a change, a temporary reduction in the amount of work that keeps the essential assignments (learning expectations stay the same), with dates agreed for catching up, with support to keep attending and taking part, and a brief regular check-in about the school day with one named adult, chosen with the student. I ask the team to review this with the family at least as often as report cards or progress reports go home, and to return to the usual workload in steps as the student's energy and participation return.
 
 ────────────────────────────────────────────────────────────
 Questions about this evaluation or these recommendations are welcome at our office, as are requests for physician input at the IEP meeting.

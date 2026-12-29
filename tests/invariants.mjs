@@ -310,6 +310,7 @@ const IEP_SHARED_FIELDS = [
   'eligibilityCandidates', 'eligibilityLead', 'eligibilityFallback',
   'ruleOutEvalRequest', 'ruleOutAsk504', 'ruleOutIEPCategoryReview',
   'accomCoreHeading', 'accomCoreLead',
+  'accomMH', 'accomMHHeading', 'accomMHLead',
   'requestPara', 'instrumentBlocks', 'evalDomains', 'ddConsider',
 ];
 const sliceBetween = (startMarker, endMarker) => {

@@ -5704,7 +5704,9 @@ function _iepLetterContent(){
     pfd_chronic:'Pediatric Feeding Disorder, chronic (R63.32)',pfd_acute:'Pediatric Feeding Disorder, acute (R63.31)',pfd_suspected:'Pediatric Feeding Disorder, suspected, interdisciplinary evaluation pending (R63.30)',
     // No ICD code on the catatonia labels: the impact line explains the condition, and a bare
     // psychiatric code in a cumulative school file tells a teacher nothing (council 2026-12-28).
-    catatonia:'catatonia (active features)',catatonia_history:'a history of catatonia',
+    // A past episode of catatonia is deliberately not named and has no line (maintainer decision
+    // 2026-12-29): with no current limitation at school, it stays in the medical record only.
+    catatonia:'catatonia (active features)',
     trauma:'additional psychosocial history with ongoing impact on emotional regulation and stress response',
   };
   const coDxs=[];
@@ -5977,9 +5979,6 @@ function _iepLetterContent(){
   // The tool records no seizure type, control or medication: "where prescribed" asserts nothing
   // about this student, and the last sentence hands the specifics to the student's clinicians.
   if(S.comorbid.has('epilepsy')) impacts.push('Seizure disorder: Seizures and the recovery period after them can cause missed learning time and, for some time afterward, tiredness, slowed thinking, and difficulty remembering recently taught material. Anti-seizure medication, where prescribed, can also affect alertness, attention, and processing speed. How much the school day is affected depends on the seizure type and how well seizures are controlled, which the student\'s clinicians can describe.');
-  // A watch-and-report line, deliberately not an impact claim. Skipped when active features are
-  // also ticked: the active line already carries the same-day instruction.
-  if(S.comorbid.has('catatonia_history')&&!S.comorbid.has('catatonia')) impacts.push('Health monitoring: The student had a past episode of catatonia, a treatable medical condition, and this letter does not describe a current limitation at school on that basis. A new and marked slowing of movement, freezing, loss of speech, or decline in eating, drinking, or self-care seen at school should be reported to the family the same day and should not be handled as a behavior problem.');
   if(S.comorbid.has('ld_reading')) impacts.push('Reading: A specific learning disability in reading affecting access to grade-level text and reading-dependent tasks across content areas.');
   if(S.comorbid.has('ld_math')) impacts.push('Mathematics: A specific learning disability in mathematics affecting computation, problem-solving, and access to grade-level math curriculum.');
   if(S.comorbid.has('ld_written')) impacts.push('Written expression: A specific learning disability in written expression affecting the ability to produce written work at grade level.');
@@ -6292,12 +6291,8 @@ function _iepLetterContent(){
   // impact line above says the diagnosis has not been confirmed.
   if(hasConfirmedADHD()) accomBeh.push('Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks');
   else if(S.comorbid.has('adhd_suspected')) accomBeh.push('Attention (ADHD suspected, not confirmed): preferential seating away from distractors, chunked assignments with check-ins, and movement breaks as needed while this question is clarified');
-  if(S.comorbid.has('anxiety')) accomBeh.push(S.emotionalReg
-    ? 'Anxiety: graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance'
-    : 'Anxiety: designated calm-down space, graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance, advance notice before schedule changes');
   if(S.needsComm.size) accomBeh.push('Communication: AAC device access if applicable, visual and written directions in addition to verbal instructions, SLP consultation for classroom communication accommodations');
   if(S.comorbid.has('language_disorder')) accomBeh.push('Language: simplified verbal instructions, extended response time'+(S.needsComm.size?'':', written directions provided alongside verbal'));
-  if(S.comorbid.has('ocd')) accomBeh.push('OCD: extended time where obsessive-compulsive symptoms slow the work; access to alternative materials or approaches where they interfere with a task; reduced timed task pressure; brief counselor check-ins during transitions');
   if(S.comorbid.has('epilepsy')) accomBeh.push('Seizure disorder: individualized seizure action plan on file with school nurse; trained staff for emergency medication administration if applicable; post-ictal recovery accommodations (quiet rest space, reduced academic demands following a seizure event); activity restrictions per physician guidance');
   if(S.comorbid.has('sleep_disorder')) accomBeh.push('Sleep disorder: teacher awareness of fatigue-related impact on attention and regulation; flexible pacing during periods of significant sleep disruption; consideration of reduced homework load during acute sleep disturbance periods');
   if(S.comorbid.has('arfid')) accomBeh.push('ARFID: permission to bring safe foods from home for all meals and snacks; no staff pressure to eat school-provided foods; cafeteria seating accommodation away from aversive food stimuli; school nurse and 504 coordinator awareness of dietary restrictions and emergency contacts');
@@ -6317,6 +6312,43 @@ function _iepLetterContent(){
   if(S.needsBehavior.has('boundaryViol')) accomBeh.push('Boundary and personal space: structured peer activities with adult proximity supervision during all unstructured and semi-structured periods; defined greeting procedures documented in BIP (e.g., handshake-only protocol with familiar peers — no unsolicited hugging or touching); social skills instruction addressing personal space and appropriate touch integrated into weekly schedule; all staff trained on consistent, calm, non-shaming redirection protocol for boundary violations; BCBA consultation recommended for school-based generalization of boundary skill programming');
   if(S.needsAdaptive.has('menstrualCare')) accomBeh.push('Menstrual hygiene management: access to a private, consistent location (nurse\'s office or single-occupancy restroom) for menstrual care during the school day without requiring verbal request; scheduled proactive check-in prompts from a designated same-gender staff member at intervals matched to the student\'s cycle pattern; visual task sequence (with pictures) available in the private care location; spare period products supplied discreetly and kept accessible; school nurse health plan documenting the support protocol; staff trained to respond to menstrual care requests immediately and without drawing peer attention');
   if(S.needsBehavior.has('rigidity')) accomBeh.push('Transition supports: individual advance warning before all transitions (verbal cue plus visual timer, minimum 5 minutes prior); visual schedule available at desk and on classroom board showing the full day sequence, with notation of any deviations from routine; first-then board or transition object to support predictability during activity changes; extended transition time built into schedule between high-demand activities; designated consistent staff greeter at morning arrival to establish routine and support regulation at the start of the school day; structured and consistent arrival and dismissal routine (same staff, same location, same sequence each day); early release from class before hallway crowding at dismissal to reduce sensory and transition load; parent-school daily communication system to flag morning home state that may affect school regulation (e.g., brief arrival note, communication app, or teacher check-in at drop-off)');
+
+  // ─── Supports for anxiety, mood and OCD (council 2026-12-29, independent voices) ───────────
+  // Their own group, because these three are meant to be reviewed and stepped down, and the
+  // autism supports are not. Rules the council set, each of which a later edit can break:
+  //  - Each line carries its own review request: schools copy single bullets into the plan's
+  //    accommodation grid, where the heading and lead are lost.
+  //  - No number and no interval (none is sourced); the review point is the school's own
+  //    report-card cycle, which IEP, 504-only and preschool families all have.
+  //  - Every step-down is the team's, with the family, and can be stepped back up.
+  //  - Nothing asserts treatment, a treating clinician, or a current episode: no click records
+  //    them ("where there is one", "during a period of").
+  //  - No instruction for staff to refuse reassurance or block a repeated action, and no
+  //    sentence saying school accommodation worsens OCD (the evidence is family data).
+  //  - No "short-term" or "reduce" in the heading: a team told at the outset that a support is
+  //    temporary may decline to write it.
+  // Nothing from the depression safety screen may reach this group.
+  const accomMH=[];
+  const mhReview='at least as often as report cards or progress reports go home';
+  if(S.comorbid.has('anxiety')) accomMH.push(preschool
+    ? 'Anxiety: supports that help the child join in, such as a short, consistent goodbye routine at arrival, a familiar adult nearby when joining a group or trying a new activity, and a brief break with a planned return. I ask the team to review these with the family '+mhReview+', and to reduce the adult\'s help in steps as the child joins in more readily, restoring it if the child struggles after a step.'
+    : 'Anxiety: supports that help the student take part rather than avoid, such as a brief break in an agreed quiet place with a planned return to the activity, taking a difficult task in a smaller step first (for example presenting to one adult or a small group before the whole class), and a new date agreed whenever a deadline is moved, with the work still completed. I ask the team to review these supports with the family '+mhReview+', to reduce them one step at a time as the student manages more, and to restore a support if the student struggles after a step.');
+  // "repeated actions", not "routine": this letter uses "routine" for autistic sameness.
+  if(S.comorbid.has('ocd')) accomMH.push('OCD: extra time where obsessive-compulsive symptoms slow the work, set for a defined period and reviewed with the family '+mhReview+', rather than left open-ended. I ask that staff agree with the family, and with the student\'s treating clinician where there is one, how to respond at school, including how much reassurance or help with repeated actions staff give if the student asks for it; the aim is a calm, consistent response agreed in advance, neither joining in nor stopping the student abruptly. Until that is agreed, staff are asked to respond calmly and briefly, in writing or visually if that helps. The student should not be disciplined or singled out for these behaviors. A brief check-in with a named adult is recommended.');
+  // Headed "Mood and energy" like its impact line: the bullet is copied into a grid every
+  // teacher sees, and the diagnosis is already named once in the diagnosis paragraph.
+  if(S.comorbid.has('depression')) accomMH.push('Mood and energy: during a period of low mood, shown at school by a drop in energy, participation, or work completion, or when the family reports a change, a temporary reduction in the amount of work that keeps the essential assignments (learning expectations stay the same), with dates agreed for catching up, with support to keep attending and taking part, and a brief regular check-in about the school day with one named adult, chosen with the student. I ask the team to review this with the family '+mhReview+', and to return to the usual workload in steps as the student\'s energy and participation return.');
+  const mhNames=[S.comorbid.has('anxiety')&&'Anxiety',S.comorbid.has('depression')&&'Mood',S.comorbid.has('ocd')&&'Obsessive-Compulsive Symptoms'].filter(Boolean);
+  const mhJoin=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
+  const accomMHHeading='Supports for '+mhJoin(mhNames);
+  // The second sentence names only supports this letter actually prints. Never "the other
+  // accommodations": Safety supervision is itself written to be reduced, so that would be false.
+  const mhOngoing=[accomCore.includes(schedItem)&&'the daily schedule',accomCore.includes(visualItem)&&'visual supports',
+    (accomCore.includes(schedItem)||S.needsBehavior.has('rigidity'))&&'advance notice of changes',
+    S.needsBehavior.has('rigidity')&&'transition supports',S.emotionalReg&&'regulation supports'].filter(Boolean);
+  const mhOngoingStr=mhJoin(mhOngoing);
+  const accomMHLead='The supports below are meant to be reviewed and reduced as the student improves, by the team with the family. This applies only to this group.'
+    +(mhOngoing.length?' '+mhOngoingStr.charAt(0).toUpperCase()+mhOngoingStr.slice(1)+' elsewhere in this letter meet an ongoing need; a student doing well with them in place is a sign they are working, not a reason to remove them.':'');
   const accomAcad=[];
   if(S.comorbid.has('ld_reading')) accomAcad.push('Reading: text-to-speech technology, audiobooks for reading-dependent assignments, extended time on reading tasks, oral response option');
   if(S.comorbid.has('ld_written')) accomAcad.push('Written expression: speech-to-text, keyboarding alternative to handwriting, extended time, reduced written output requirements');
@@ -6379,7 +6411,7 @@ function _iepLetterContent(){
   const iepConsistentPrior=priorTestsByOutcome('consistent',MOD_PAREN,ASD_DX_TEST_KEYS);
   const priorTestingCite=iepConsistentPrior.length&&S.diagStatus!=='ruleOut'?` Supporting prior diagnostic assessments consistent with ASD include: ${iepConsistentPrior.join('; ')}.`:'';
 
-  return {ruledOut,levelLabel,dxStr,dxCode,reLineLabel,specStr,coDxs,impacts,svContent,accomCore,accomCoreHeading,accomCoreLead,accomIndividual,accomIDMod,accomBeh,accomAcad,letterTypeLabel,priorTestingCite,suspectedIDNote,idDocPrompt,requestPara,instrumentBlocks,impactLead,
+  return {ruledOut,levelLabel,dxStr,dxCode,reLineLabel,specStr,coDxs,impacts,svContent,accomCore,accomCoreHeading,accomCoreLead,accomIndividual,accomIDMod,accomBeh,accomMH,accomMHHeading,accomMHLead,accomAcad,letterTypeLabel,priorTestingCite,suspectedIDNote,idDocPrompt,requestPara,instrumentBlocks,impactLead,
     ruleOutReferralTail,ruleOutDxRest,ruleOutDxPivot,ruleOutRelatedSvcNote,eligibilityCandidates,eligibilityLead,eligibilityFallback,ruleOutEvalRequest,ruleOutAsk504,ruleOutIEPCategoryReview,evalDomains,ddConsider};
 }
 
@@ -6401,8 +6433,8 @@ function generateIEPLetterHTML(){
   }
   // Preview only, like the trauma banner above; never in the copied text. A reminder, not a
   // gate: the only way to leave one of these out of the letter is to untick the diagnosis.
-  if(['depression','ocd','catatonia','catatonia_history'].some(k=>S.comorbid.has(k))){
-    h+=`<div style="background:#fef3c7;border-left:4px solid #d97706;padding:10px 14px;margin-bottom:12px;border-radius:0 4px 4px 0;font-size:12px;color:#92400e;line-height:1.5">⚠️ This letter names a sensitive diagnosis (depression, OCD or catatonia, including a past episode). Confirm the family, and the student where appropriate, want it shared with the school district before sending.</div>`;
+  if(['depression','ocd','catatonia'].some(k=>S.comorbid.has(k))){
+    h+=`<div style="background:#fef3c7;border-left:4px solid #d97706;padding:10px 14px;margin-bottom:12px;border-radius:0 4px 4px 0;font-size:12px;color:#92400e;line-height:1.5">⚠️ This letter names a sensitive diagnosis (depression, OCD or catatonia). Confirm the family, and the student where appropriate, want it shared with the school district before sending.</div>`;
   }
   h+=`<div class="aba-doc">`;
   h+=`<div class="iep-notice">On-screen reminder, not part of the letter: this is supporting documentation the family submits alongside their own written request. Under IDEA the parent or guardian must also send the district a brief separate written request. This notice does not appear in the copied or pasted versions.</div>`;
@@ -6489,7 +6521,7 @@ function generateIEPLetterHTML(){
     });
   }
 
-  const anyAccom=c.accomCore.length||c.accomIndividual.length||c.accomIDMod.length||c.accomBeh.length||c.accomAcad.length;
+  const anyAccom=c.accomCore.length||c.accomIndividual.length||c.accomIDMod.length||c.accomBeh.length||c.accomMH.length||c.accomAcad.length;
   if(anyAccom){
     h+=`<div class="aba-sec">Recommended Accommodations</div>`;
     h+=`<p>I recommend that the IEP team consider the following accommodations, calibrated to evaluation findings and individual educational need. These are clinical recommendations, not legal entitlements; the team's selection should reflect what the evaluation supports.</p>`;
@@ -6497,6 +6529,7 @@ function generateIEPLetterHTML(){
     if(c.accomIndividual.length){h+=`<p><strong>Individually Indicated Accommodations:</strong> The following accommodations are recommended based on specific needs documented in this evaluation.</p><ul>`;c.accomIndividual.forEach(a=>h+=`<li>${e(a)}</li>`);h+=`</ul>`;}
     if(c.accomIDMod.length){h+=`<p><strong>Curriculum and Assessment Modifications:</strong> The following modifications are recommended based on the documented co-occurring intellectual disability and are required for FAPE under IDEA.</p><ul>`;c.accomIDMod.forEach(a=>h+=`<li>${e(a)}</li>`);h+=`</ul>`;}
     if(c.accomBeh.length){h+=`<p><strong>Behavioral and Emotional Accommodations:</strong></p><ul>`;c.accomBeh.forEach(a=>h+=`<li>${e(a)}</li>`);h+=`</ul>`;}
+    if(c.accomMH.length){h+=`<p><strong>${e(c.accomMHHeading)}:</strong> ${e(c.accomMHLead)}</p><ul>`;c.accomMH.forEach(a=>h+=`<li>${e(a)}</li>`);h+=`</ul>`;}
     if(c.accomAcad.length){h+=`<p><strong>Academic Accommodations:</strong></p><ul>`;c.accomAcad.forEach(a=>h+=`<li>${e(a)}</li>`);h+=`</ul>`;}
   }
 
@@ -6583,7 +6616,7 @@ function generateIEPLetterPlain(){
       t+=c.svContent[k]+'\n\n';
     });
   }
-  const anyAccom=c.accomCore.length||c.accomIndividual.length||c.accomIDMod.length||c.accomBeh.length||c.accomAcad.length;
+  const anyAccom=c.accomCore.length||c.accomIndividual.length||c.accomIDMod.length||c.accomBeh.length||c.accomMH.length||c.accomAcad.length;
   if(anyAccom){
     t+=sep+'\nRECOMMENDED ACCOMMODATIONS\n'+sep+'\n';
     t+='I recommend that the IEP team consider the following accommodations, calibrated to evaluation findings and individual educational need. These are clinical recommendations, not legal entitlements; the team\'s selection should reflect what the evaluation supports.\n\n';
@@ -6591,6 +6624,7 @@ function generateIEPLetterPlain(){
     if(c.accomIndividual.length){t+='Individually Indicated Accommodations:\n';c.accomIndividual.forEach(a=>t+='  • '+a+'\n');t+='\n';}
     if(c.accomIDMod.length){t+='Curriculum and Assessment Modifications (based on documented intellectual disability; required for FAPE under IDEA):\n';c.accomIDMod.forEach(a=>t+='  • '+a+'\n');t+='\n';}
     if(c.accomBeh.length){t+='Behavioral and Emotional Accommodations:\n';c.accomBeh.forEach(a=>t+='  • '+a+'\n');t+='\n';}
+    if(c.accomMH.length){t+=c.accomMHHeading+':\n'+c.accomMHLead+'\n';c.accomMH.forEach(a=>t+='  • '+a+'\n');t+='\n';}
     if(c.accomAcad.length){t+='Academic Accommodations:\n';c.accomAcad.forEach(a=>t+='  • '+a+'\n');t+='\n';}
   }
   t+=sep+'\n';
@@ -6683,7 +6717,7 @@ async function copyIEPLetter(format){
           h+=`<p style="margin:6px 0">${e(c.svContent[k])}</p>`;
         });
       }
-      const anyA=c.accomCore.length||c.accomIndividual.length||c.accomIDMod.length||c.accomBeh.length||c.accomAcad.length;
+      const anyA=c.accomCore.length||c.accomIndividual.length||c.accomIDMod.length||c.accomBeh.length||c.accomMH.length||c.accomAcad.length;
       if(anyA){
         h+=`<p style="${secSt}">Recommended Accommodations</p>`;
         h+=`<p style="margin-bottom:8px">I recommend that the IEP team consider the following accommodations, calibrated to evaluation findings and individual educational need. These are clinical recommendations, not legal entitlements; the team's selection should reflect what the evaluation supports.</p>`;
@@ -6691,6 +6725,7 @@ async function copyIEPLetter(format){
         if(c.accomIndividual.length){h+=`<p><strong>Individually Indicated Accommodations:</strong></p><ul style="margin:4px 0 4px 20px">`;c.accomIndividual.forEach(a=>h+=`<li style="margin-bottom:3px">${e(a)}</li>`);h+=`</ul>`;}
         if(c.accomIDMod.length){h+=`<p><strong>Curriculum and Assessment Modifications</strong> (based on documented intellectual disability):<br></p><ul style="margin:4px 0 4px 20px">`;c.accomIDMod.forEach(a=>h+=`<li style="margin-bottom:3px">${e(a)}</li>`);h+=`</ul>`;}
         if(c.accomBeh.length){h+=`<p><strong>Behavioral and Emotional Accommodations:</strong></p><ul style="margin:4px 0 4px 20px">`;c.accomBeh.forEach(a=>h+=`<li style="margin-bottom:3px">${e(a)}</li>`);h+=`</ul>`;}
+        if(c.accomMH.length){h+=`<p><strong>${e(c.accomMHHeading)}:</strong> ${e(c.accomMHLead)}</p><ul style="margin:4px 0 4px 20px">`;c.accomMH.forEach(a=>h+=`<li style="margin-bottom:3px">${e(a)}</li>`);h+=`</ul>`;}
         if(c.accomAcad.length){h+=`<p><strong>Academic Accommodations:</strong></p><ul style="margin:4px 0 4px 20px">`;c.accomAcad.forEach(a=>h+=`<li style="margin-bottom:3px">${e(a)}</li>`);h+=`</ul>`;}
       }
       h+=`<p style="margin-top:14px">Questions about this evaluation or these recommendations are welcome at our office, as are requests for physician input at the IEP meeting. I appreciate the school's attention to {Student Name}'s educational needs and am glad to support this process.</p>`;

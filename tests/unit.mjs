@@ -1086,13 +1086,13 @@ const CASES = [
         const a=makeApp(); a.S.ageGroup=age; a.S.diagStatus=status; a.S.schoolDoc='iep_needed';
         a.S.comorbid.add(k); a.S.traumaIncludeInIEP=true;
         const c=a._iepLetterContent();
-        if(!c.coDxs.length) continue; // not named in this letter (gi, arfid_suspected)
+        if(!c.coDxs.length){ assert.equal(c.impacts.length,0,`${k}: not named, so no line`); continue; } // gi, arfid_suspected, catatonia_history
         named++;
         assert.equal(c.impacts.length, 1, `${k} (${age}, ${status}) is named but has ${c.impacts.length} impact lines`);
         assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(c.impacts[0]), `${k}: no em dash, curly quote or square bracket in an impact line`);
       }
-      // gi and arfid_suspected are the only boxes the letter does not name.
-      assert.equal(named, 8*(keys.length-2), 'every other comorbid box is named on every band and status');
+      // gi, arfid_suspected and catatonia_history are the only boxes the letter does not name.
+      assert.equal(named, 8*(keys.length-3), 'every other comorbid box is named on every band and status');
     } },
   // Two boxes at a time: a confirmed diagnosis and its suspected twin must not both be named,
   // and no pair may leave the letter naming diagnoses with nothing below them.
@@ -1108,7 +1108,7 @@ const CASES = [
         if(c.coDxs.length) assert.ok(c.impacts.length>=1&&c.impacts.length<=c.coDxs.length, `${pair}: ${c.coDxs.length} named, ${c.impacts.length} lines`);
         const names=c.coDxs.join(' | ');
         assert.ok(!(/suspected/.test(names)&&c.coDxs.length===2&&/Attention-Deficit.*Attention-Deficit|Feeding Disorder.*Feeding Disorder/.test(names)), `${pair}: confirmed and suspected both named`);
-        assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(names+c.impacts.join(' ')+c.accomBeh.join(' ')), `${pair}: no em dash, curly quote or square bracket`);
+        assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(names+c.impacts.join(' ')+c.accomBeh.join(' ')+c.accomMH.join(' ')+c.accomMHLead), `${pair}: no em dash, curly quote or square bracket`);
       }
     } },
   { name: 'IEP accommodations follow the diagnosis status: suspected ADHD, PFD without the skill domain, OCD without symptom content',
@@ -1118,6 +1118,44 @@ const CASES = [
               assert.ok(!/oral-motor|dysphagia|ritual|symmetry|contamination/.test(b));
               a.S.pfdDomains.add('skill'); a.S.comorbid.add('adhd_inattentive'); b=a._iepLetterContent().accomBeh.join('\n');
               assert.match(b,/dysphagia precautions/); assert.match(b,/Attention: extended time on assessments/); assert.ok(!/ADHD suspected/.test(b)); } },
+  // ── IEP letter: supports for anxiety, mood and OCD (council 2026-12-29) ──
+  // The group is time-limited by request; the autism supports are not. These cases pin the
+  // rules the council set: no number, no asserted treatment or episode, no bare prohibition,
+  // a review request inside every line, and a lead that names only supports the letter prints.
+  { name: 'IEP mental-health supports: own group, each line asks for review, nothing unrecorded is asserted',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; ['anxiety','ocd','depression'].forEach(k=>S.comorbid.add(k)); S.depressionSafety='positive'; },
+    check(a){ const c=a._iepLetterContent(); const all=c.accomMH.join('\n');
+              assert.equal(c.accomMH.length,3); assert.equal(c.accomMHHeading,'Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms');
+              assert.ok(!c.accomBeh.some(x=>/^(Anxiety|OCD|Depression|Mood)/.test(x)), 'none of the three stays in the behavioral list');
+              for(const l of c.accomMH) assert.match(l,/with the family at least as often as report cards or progress reports go home/, 'each line carries its own review request');
+              assert.ok(!/\d/.test(all+c.accomMHLead), 'no number or interval prints');
+              assert.ok(!/short-term|reduce/i.test(c.accomMHHeading));
+              assert.ok(!/during the episode|flexible deadlines|alternative materials|ritual|symmetry|contamination|keep these symptoms going|one calm/i.test(all));
+              assert.match(all,/treating clinician where there is one/); assert.match(all,/neither joining in nor stopping the student abruptly/);
+              assert.ok(!/suicid|self-harm|safety screen|positive/i.test(all), 'the depression safety screen never reaches the group');
+              const t=a.generateIEPLetterPlain(), h=a.generateIEPLetterHTML();
+              for(const out of [t,h]){ assert.ok(out.includes('Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms')); assert.ok(out.includes('This applies only to this group.')); }
+              a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety');
+              a.S.comorbid.add('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety and Mood');
+              a.S.ageGroup='preschool'; assert.match(a._iepLetterContent().accomMH[0],/^Anxiety: supports that help the child join in/); } },
+  { name: 'IEP mental-health supports: the lead names only ongoing supports this letter prints',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('anxiety'); },
+    check(a){ let c=a._iepLetterContent();
+              assert.match(c.accomMHLead,/The daily schedule, visual supports, and advance notice of changes elsewhere in this letter meet an ongoing need/);
+              assert.ok(!/other accommodations/.test(c.accomMHLead), 'Safety supervision is itself written to be reduced');
+              // Rigidity moves the schedule into Transition supports: the lead must follow it there.
+              a.S.needsBehavior.add('rigidity'); a.S.emotionalReg=true; c=a._iepLetterContent();
+              assert.ok(c.accomBeh.some(x=>/^Transition supports:/.test(x))); assert.ok(!/daily schedule/.test(c.accomMHLead));
+              assert.match(c.accomMHLead,/Visual supports, advance notice of changes, transition supports, and regulation supports elsewhere/);
+              assert.ok(c.accomBeh.some(x=>/^Emotional regulation: access to a designated calm-down space/.test(x)), 'the regulation line is left alone');
+              // Autism ruled out, depression only, no supporting finding: nothing ongoing prints, so the lead claims nothing.
+              const b=a.S; b.needsBehavior.delete('rigidity'); b.emotionalReg=false; b.comorbid.delete('anxiety'); b.comorbid.add('depression'); b.diagStatus='ruleOut'; c=a._iepLetterContent();
+              assert.equal(c.accomCore.length,0); assert.ok(/This applies only to this group\.$/.test(c.accomMHLead), c.accomMHLead);
+              b.comorbid.delete('depression'); c=a._iepLetterContent(); assert.equal(c.accomMH.length,0); assert.ok(!a.generateIEPLetterPlain().includes('Supports for')); } },
+  { name: 'IEP letter leaves a past episode of catatonia out; the primary care list keeps its row',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('catatonia_history'); },
+    check(a){ const t=a.generateIEPLetterPlain(); assert.ok(!/catatonia/i.test(t)); assert.ok(!/sensitive diagnosis/.test(a.generateIEPLetterHTML()));
+              a.S.comorbid.add('catatonia'); assert.match(a.generateIEPLetterPlain(),/catatonia \(active features\)/); } },
   // The reminder is for the clinician. It lives in the preview builder only; the Word copy is
   // built inside a click handler this lane cannot call, so the source check covers it.
   { name: 'IEP sensitive-diagnosis reminder: preview only, never in the pasted letter',
