@@ -1850,11 +1850,13 @@ Every line carries its own review request, "with the family at least as often as
 
 - The Transition supports line had no in-line "ongoing" wording, so when that bullet was copied alone the lead's protection did not travel with it. **Maintainer, 2026-12-29: fixed.** The bullet now ends "This is an ongoing support and is not meant to be faded as the student does well."
 - `visualItem` says visual supports reduce "transition anxiety". **Maintainer, 2026-12-29: leave it;** the lead already calls these supports an ongoing need.
-- The counseling goal for depression says "coordinated with outpatient treatment". **Maintainer, 2026-12-29: leave it;** a diagnosis implies treatment. OCD has no counseling goal (still open).
+- The counseling goal for depression says "coordinated with outpatient treatment". **Maintainer, 2026-12-29: leave it;** a diagnosis implies treatment. OCD had no counseling goal; **maintainer, 2026-12-31: OCD should get access to counseling**, so the counseling block now lists "support with obsessive-compulsive symptoms during the school day, keeping to the response agreed with the family and coordinated with outpatient treatment" (support and a consistent response, not school-run exposure work).
 - The Emotional regulation line keeps its calm-down space and no-penalty break pass with no planned return. The psychiatrist and parent reviewer both said to leave it: it serves recovery from overload, not avoidance.
 - Whether the OCD extra time needs a note that statewide-test accommodations are a separate team decision.
 - The depression line uses school-age wording ("assignments") on a preschool letter. **Maintainer, 2026-12-29: acceptable.**
-- Not addressed, by the maintainer's instruction: controlled seizures and mild sleep problems.
+- Controlled seizures and mild sleep problems. **Maintainer, 2026-12-31: both lines always print.** Controlled seizures can become uncontrolled, and a sleep problem mild enough to leave out would not be ticked.
+- Active catatonia has no accommodation line. **Maintainer, 2026-12-31: intended.** It is a major psychiatric condition and the school follows the treating psychiatrist's recommendations, not this letter's.
+- A nonverbal student with no Communication need ticked gets the full Language line, which mentions writing. **Maintainer, 2026-12-31: intended.** Being nonverbal does not mean the student cannot write.
 
 ### 10.13 Specifier edge cases
 

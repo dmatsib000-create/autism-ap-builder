@@ -6119,6 +6119,9 @@ function _iepLetterContent(){
     const goals=[];
     if(S.comorbid.has('anxiety')) goals.push('anxiety management strategies (graduated exposure, relaxation techniques, cognitive coping) adapted for the school setting');
     if(S.comorbid.has('depression')) goals.push('behavioral activation and mood support, coordinated with outpatient treatment');
+    // OCD earns counseling access (maintainer 2026-12-31). The goal is support and a consistent
+    // response, not school-run exposure work: see the accomMH rules.
+    if(S.comorbid.has('ocd')) goals.push('support with obsessive-compulsive symptoms during the school day, keeping to the response agreed with the family and coordinated with outpatient treatment');
     if(S.needsBehavior.has('rigidity')||S.needsBehavior.has('tantrums')) goals.push('coping skills for flexibility and transition management');
     if(S.needsBehavior.has('boundaryViol')) goals.push('personal space and boundary awareness, including appropriate physical interaction with peers and adults in school settings, coordinated with ABA and outpatient psychotherapy');
     goals.push('social skill generalization in the school environment, reinforcing goals targeted in specialized social skills instruction');
