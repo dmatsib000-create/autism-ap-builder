@@ -1158,6 +1158,17 @@ const CASES = [
               assert.ok(!/flexible deadlines|anxiety-driven avoidance/.test(t), 'the open-ended deadline is gone from the note');
               a.S.comorbid.delete('anxiety'); a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression');
               const m=a.generateNote(); assert.ok(![m.main,m.assessment,m.plan].join('\n').includes('Supports for Anxiety, Mood, and OCD')); } },
+  { name: 'IEP counseling: the social skills goal needs a social basis, and names the social skills service only when it is requested',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='ruleOut'; S.schoolDoc='iep_needed'; S.comorbid.add('ocd'); S.schoolSvc.add('counseling'); },
+    check(a){ const cs=()=>a._iepLetterContent().svContent.counseling; const soc=/social skill generalization in the school environment/;
+              assert.ok(!soc.test(cs()), 'autism ruled out, OCD alone: no social goal'); assert.match(cs(),/Goals: support with obsessive-compulsive symptoms/);
+              a.S.comorbid.delete('ocd'); assert.ok(!/Goals:/.test(cs()), 'no goal applies: no empty "Goals:"'); assert.match(cs(),/documented above\.$/);
+              for(const [why,on,off] of [['criterion A1',S=>S.criteriaA.add('a1'),S=>S.criteriaA.delete('a1')],['criterion A3',S=>S.criteriaA.add('a3'),S=>S.criteriaA.delete('a3')],
+                                         ['a social need',S=>S.needsSocial.add('reciprocity'),S=>S.needsSocial.delete('reciprocity')],['boundary concern',S=>S.needsBehavior.add('boundaryViol'),S=>S.needsBehavior.delete('boundaryViol')],
+                                         ['pragmatic language',S=>S.langModifiers.add('pragmatic'),S=>S.langModifiers.delete('pragmatic')],['autism suspected',S=>{S.diagStatus='suspected';},S=>{S.diagStatus='ruleOut';}]]){
+                on(a.S); assert.match(cs(),soc,why+' gives the goal a basis'); off(a.S); assert.ok(!soc.test(cs()),why+' removed'); }
+              a.S.diagStatus='confirmed'; assert.match(cs(),/social skill generalization in the school environment\.$/, 'no social skills service: the goal does not refer to one');
+              a.S.schoolSvc.add('social_skills_school'); assert.match(cs(),/school environment, reinforcing goals targeted in specialized social skills instruction\.$/); } },
   { name: 'IEP mental-health supports: the lead names only ongoing supports this letter prints',
     setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('anxiety'); },
     check(a){ let c=a._iepLetterContent();

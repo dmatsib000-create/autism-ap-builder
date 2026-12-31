@@ -6124,8 +6124,14 @@ function _iepLetterContent(){
     if(S.comorbid.has('ocd')) goals.push('support with obsessive-compulsive symptoms during the school day, keeping to the response agreed with the family and coordinated with outpatient treatment');
     if(S.needsBehavior.has('rigidity')||S.needsBehavior.has('tantrums')) goals.push('coping skills for flexibility and transition management');
     if(S.needsBehavior.has('boundaryViol')) goals.push('personal space and boundary awareness, including appropriate physical interaction with peers and adults in school settings, coordinated with ABA and outpatient psychotherapy');
-    goals.push('social skill generalization in the school environment, reinforcing goals targeted in specialized social skills instruction');
-    s+=' Goals: '+goals.join('; ')+'.';
+    // The social goal needs a social basis (maintainer 2026-12-31): autism confirmed or suspected,
+    // any criterion A1 to A3 ticked, a social need, the boundary concern, or a pragmatic language
+    // deficit. Without one (autism ruled out, OCD alone) the letter would ask the school to work
+    // on something the evaluation did not find. Its second half names the school social skills
+    // service, so it prints only when that service is requested too.
+    if(!ruledOut||S.criteriaA.size||S.needsSocial.size||S.needsBehavior.has('boundaryViol')||hasPragmaticDeficit())
+      goals.push('social skill generalization in the school environment'+(S.schoolSvc.has('social_skills_school')?', reinforcing goals targeted in specialized social skills instruction':''));
+    if(goals.length) s+=' Goals: '+goals.join('; ')+'.';
     svContent.counseling=s;
   }
 
