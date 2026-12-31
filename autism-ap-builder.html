@@ -6114,6 +6114,13 @@ function _iepLetterContent(){
     svContent.pt_school=s;
   }
 
+  // Social asks need a social basis (maintainer 2026-12-31): autism not ruled out, any criterion
+  // A1 to A3 ticked, a social need, the boundary concern, or a pragmatic language deficit.
+  // Without one (autism ruled out, OCD alone) the letter would ask the school to work on
+  // something the evaluation did not find. Both the counseling paragraph's social goal and the
+  // Social Skills Instruction block are held to it, so a ticked social skills service prints
+  // nothing on a ruled-out letter with no social finding.
+  const socialBasis=!ruledOut||S.criteriaA.size>0||S.needsSocial.size>0||S.needsBehavior.has('boundaryViol')||hasPragmaticDeficit();
   if(S.schoolSvc.has('counseling')){
     let s='Counseling and Social-Emotional Support Services: School-based counseling is recommended to address the social-emotional and behavioral regulation needs documented above.';
     const goals=[];
@@ -6124,18 +6131,15 @@ function _iepLetterContent(){
     if(S.comorbid.has('ocd')) goals.push('support with obsessive-compulsive symptoms during the school day, keeping to the response agreed with the family and coordinated with outpatient treatment');
     if(S.needsBehavior.has('rigidity')||S.needsBehavior.has('tantrums')) goals.push('coping skills for flexibility and transition management');
     if(S.needsBehavior.has('boundaryViol')) goals.push('personal space and boundary awareness, including appropriate physical interaction with peers and adults in school settings, coordinated with ABA and outpatient psychotherapy');
-    // The social goal needs a social basis (maintainer 2026-12-31): autism confirmed or suspected,
-    // any criterion A1 to A3 ticked, a social need, the boundary concern, or a pragmatic language
-    // deficit. Without one (autism ruled out, OCD alone) the letter would ask the school to work
-    // on something the evaluation did not find. Its second half names the school social skills
-    // service, so it prints only when that service is requested too.
-    if(!ruledOut||S.criteriaA.size||S.needsSocial.size||S.needsBehavior.has('boundaryViol')||hasPragmaticDeficit())
+    // Its second half names the school social skills service, so it prints only when that
+    // service is requested too.
+    if(socialBasis)
       goals.push('social skill generalization in the school environment'+(S.schoolSvc.has('social_skills_school')?', reinforcing goals targeted in specialized social skills instruction':''));
     if(goals.length) s+=' Goals: '+goals.join('; ')+'.';
     svContent.counseling=s;
   }
 
-  if(S.schoolSvc.has('social_skills_school')){
+  if(S.schoolSvc.has('social_skills_school')&&socialBasis){
     // Rule-out letters drop "autism-specific" — the ask survives, the claim does not.
     let s='Social Skills Instruction: Structured'+(ruledOut?'':', autism-specific')+' social skills instruction within the school setting is recommended. Goals: peer interaction initiation, conversational reciprocity, cooperative work skills, and understanding and navigating social expectations in group academic and recess settings.';
     if(isTeenPlus()) s+=' At this developmental stage, goals should also address social communication in vocational and community contexts.';
