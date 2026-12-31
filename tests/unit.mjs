@@ -1167,10 +1167,10 @@ const CASES = [
                                          ['a social need',S=>S.needsSocial.add('reciprocity'),S=>S.needsSocial.delete('reciprocity')],['boundary concern',S=>S.needsBehavior.add('boundaryViol'),S=>S.needsBehavior.delete('boundaryViol')],
                                          ['pragmatic language',S=>S.langModifiers.add('pragmatic'),S=>S.langModifiers.delete('pragmatic')],['autism suspected',S=>{S.diagStatus='suspected';},S=>{S.diagStatus='ruleOut';}]]){
                 on(a.S); assert.match(cs(),soc,why+' gives the goal a basis'); off(a.S); assert.ok(!soc.test(cs()),why+' removed'); }
-              // The Social Skills Instruction block is held to the same basis.
-              a.S.schoolSvc.add('social_skills_school'); assert.equal(a._iepLetterContent().svContent.social_skills_school,undefined,'ruled out, no social finding: the ticked service prints nothing'); assert.ok(!/Social Skills Instruction/.test(a.generateIEPLetterPlain()));
-              a.S.langModifiers.add('pragmatic'); assert.match(a._iepLetterContent().svContent.social_skills_school,/^Social Skills Instruction: Structured social skills instruction/); assert.match(cs(),/reinforcing goals targeted in specialized social skills instruction\.$/);
-              a.S.langModifiers.delete('pragmatic'); a.S.schoolSvc.delete('social_skills_school');
+              // A ticked social skills service is the clinician's override: it prints with no other basis, and the counseling goal follows it.
+              a.S.schoolSvc.add('social_skills_school'); assert.match(a._iepLetterContent().svContent.social_skills_school,/^Social Skills Instruction: Structured social skills instruction/,'ruled out, no social finding: the ticked service still prints'); assert.match(a.generateIEPLetterPlain(),/Social Skills Instruction:/);
+              assert.match(cs(),/reinforcing goals targeted in specialized social skills instruction\.$/);
+              a.S.schoolSvc.delete('social_skills_school'); assert.ok(!soc.test(cs()),'service unticked: no basis again');
               a.S.diagStatus='confirmed'; assert.match(cs(),/social skill generalization in the school environment\.$/, 'no social skills service: the goal does not refer to one');
               a.S.schoolSvc.add('social_skills_school'); assert.match(cs(),/school environment, reinforcing goals targeted in specialized social skills instruction\.$/); } },
   { name: 'IEP mental-health supports: the lead names only ongoing supports this letter prints',

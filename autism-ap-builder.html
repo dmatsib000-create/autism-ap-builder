@@ -6117,10 +6117,11 @@ function _iepLetterContent(){
   // Social asks need a social basis (maintainer 2026-12-31): autism not ruled out, any criterion
   // A1 to A3 ticked, a social need, the boundary concern, or a pragmatic language deficit.
   // Without one (autism ruled out, OCD alone) the letter would ask the school to work on
-  // something the evaluation did not find. Both the counseling paragraph's social goal and the
-  // Social Skills Instruction block are held to it, so a ticked social skills service prints
-  // nothing on a ruled-out letter with no social finding.
-  const socialBasis=!ruledOut||S.criteriaA.size>0||S.needsSocial.size>0||S.needsBehavior.has('boundaryViol')||hasPragmaticDeficit();
+  // something the evaluation did not find. A ticked school social skills service is itself a
+  // basis: the sync suggests that service only on a social need or the boundary concern, so a
+  // tick with neither is the clinician's own judgment and overrides the rule. The service block
+  // therefore always prints when ticked, and the counseling goal follows it.
+  const socialBasis=!ruledOut||S.criteriaA.size>0||S.needsSocial.size>0||S.needsBehavior.has('boundaryViol')||hasPragmaticDeficit()||S.schoolSvc.has('social_skills_school');
   if(S.schoolSvc.has('counseling')){
     let s='Counseling and Social-Emotional Support Services: School-based counseling is recommended to address the social-emotional and behavioral regulation needs documented above.';
     const goals=[];
@@ -6139,7 +6140,7 @@ function _iepLetterContent(){
     svContent.counseling=s;
   }
 
-  if(S.schoolSvc.has('social_skills_school')&&socialBasis){
+  if(S.schoolSvc.has('social_skills_school')){
     // Rule-out letters drop "autism-specific" — the ask survives, the claim does not.
     let s='Social Skills Instruction: Structured'+(ruledOut?'':', autism-specific')+' social skills instruction within the school setting is recommended. Goals: peer interaction initiation, conversational reciprocity, cooperative work skills, and understanding and navigating social expectations in group academic and recess settings.';
     if(isTeenPlus()) s+=' At this developmental stage, goals should also address social communication in vocational and community contexts.';
