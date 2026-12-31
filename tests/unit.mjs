@@ -1137,6 +1137,8 @@ const CASES = [
               for(const out of [t,h]){ assert.ok(out.includes('Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms')); assert.ok(out.includes('This applies only to this group.')); }
               a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety');
               a.S.comorbid.add('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety and Mood');
+              a.S.comorbid.delete('anxiety'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Mood and Energy');
+              a.S.comorbid.delete('depression'); assert.equal(a._iepLetterContent().accomMHHeading,''); a.S.comorbid.add('anxiety');
               a.S.ageGroup='preschool'; assert.match(a._iepLetterContent().accomMH[0],/^Anxiety: supports that help the child join in/); } },
   { name: 'A&P note: anxiety, mood and OCD accommodations follow the letter (reviewed, nothing open-ended, safety screen excluded)',
     setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; ['anxiety','ocd','depression'].forEach(k=>S.comorbid.add(k)); S.depressionSafety='positive'; },

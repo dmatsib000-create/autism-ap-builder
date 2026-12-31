@@ -6357,7 +6357,8 @@ function _iepLetterContent(){
   if(S.comorbid.has('depression')) accomMH.push('Mood and energy: during a period of low mood, shown at school by a drop in energy, participation, or work completion, or when the family reports a change, a temporary reduction in the amount of work that keeps the essential assignments (learning expectations stay the same), with dates agreed for catching up, with support to keep attending and taking part, and a brief regular check-in about the school day with one named adult, chosen with the student. I ask the team to review this with the family '+mhReview+', and to return to the usual workload in steps as the student\'s energy and participation return.');
   const mhNames=[S.comorbid.has('anxiety')&&'Anxiety',S.comorbid.has('depression')&&'Mood',S.comorbid.has('ocd')&&'Obsessive-Compulsive Symptoms'].filter(Boolean);
   const mhJoin=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
-  const accomMHHeading='Supports for '+mhJoin(mhNames);
+  // Alone, "Mood" reads thin above a bullet headed "Mood and energy". Empty when the group is.
+  const accomMHHeading=!mhNames.length?'':'Supports for '+(mhNames.length===1&&mhNames[0]==='Mood'?'Mood and Energy':mhJoin(mhNames));
   // The second sentence names only supports this letter actually prints. Never "the other
   // accommodations": Safety supervision is itself written to be reduced, so that would be false.
   const mhOngoing=[accomCore.includes(schedItem)&&'the daily schedule',accomCore.includes(visualItem)&&'visual supports',
