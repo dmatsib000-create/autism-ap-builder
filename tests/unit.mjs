@@ -1135,7 +1135,11 @@ const CASES = [
               assert.ok(!/suicid|self-harm|safety screen|positive/i.test(all), 'the depression safety screen never reaches the group');
               const t=a.generateIEPLetterPlain(), h=a.generateIEPLetterHTML();
               for(const out of [t,h]){ assert.ok(out.includes('Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms')); assert.ok(out.includes('This applies only to this group.')); }
-              a.S.schoolSvc.add('counseling'); const cs=a.generateIEPLetterPlain(); assert.match(cs,/support with obsessive-compulsive symptoms during the school day, keeping to the response agreed with the family/, 'OCD has a counseling goal'); assert.ok(!/exposure and response|response prevention/i.test(cs));
+              a.S.schoolSvc.add('counseling'); const cs=a.generateIEPLetterPlain(); const og=(cs.match(/support with obsessive-compulsive symptoms[^;.]*/)||[''])[0];
+              // The whole goal is pinned, ending included: the maintainer kept "coordinated with outpatient treatment" unhedged (2026-12-31).
+              assert.equal(og,'support with obsessive-compulsive symptoms during the school day, keeping to the response agreed with the family and coordinated with outpatient treatment', 'OCD has a counseling goal');
+              // Checked on the OCD clause alone: the anxiety goal beside it legitimately says "graduated exposure".
+              assert.ok(!/exposure|reassur|refus|block|prevent/i.test(og), 'the OCD goal is support, not school-run exposure work');
               a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety');
               a.S.comorbid.add('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety and Mood');
               a.S.comorbid.delete('anxiety'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Mood and Energy');
