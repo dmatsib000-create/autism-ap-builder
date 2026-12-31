@@ -1,0 +1,63 @@
+PHYSICIAN RECOMMENDATION FOR SPECIAL EDUCATION SERVICES
+IEP Review Request
+
+Date: {Date}
+
+Re: {Student Name} | Autism Spectrum Disorder (ICD-10: F84.0) — Level 1 (requiring support)
+
+To Whom It May Concern:
+
+I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Student Name} on {Date of Evaluation} and am writing to provide a formal medical recommendation in support of the family's request for special education services under the Individuals with Disabilities Education Act (IDEA).
+
+Specifically, I am requesting that the IEP Team convene to review and update the current IEP in light of the findings described below.
+
+He has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 1 (requiring support) (with catatonia), confirmed at the evaluation referenced above. In addition, he carries the following co-occurring diagnoses, each of which can affect school functioning as described below: a language disorder; a sleep disorder; Avoidant/Restrictive Food Intake Disorder (ARFID); a seizure disorder (epilepsy); Pediatric Feeding Disorder, acute (R63.31); catatonia (active features).
+
+────────────────────────────────────────────────────────────
+EDUCATIONAL IMPACT
+────────────────────────────────────────────────────────────
+These conditions are associated with the following challenges that require specialized support in the educational setting:
+  • Communication: Significant difficulty with verbal and nonverbal communication, including understanding classroom instructions, expressing needs, and participating in peer conversation and group activities.
+  • Language: In addition to the communication difficulties described above, a language disorder affects vocabulary, grammar, and sentence structure themselves, and is not explained by autism alone. This can affect learning the vocabulary of each subject, understanding what is read, and written expression.
+  • Adaptive skills: Difficulty with daily living and self-care skills that affect independent functioning within the school setting.
+  • Catatonia: The student currently has features of catatonia, a medical condition. It can cause marked slowing, difficulty starting or completing movements and tasks, reduced speech, and reduced eating, drinking, and self-care, and these can vary from day to day. These changes are not willful and should not be treated as a behavior problem; pressing the student to respond can make them worse. The team may need to adjust attendance expectations, the length of the school day, and academic demands until the student has improved, in coordination with the family and the student's clinicians. If these features worsen at school, or the student stops eating or drinking, the family should be told the same day.
+  • Eating and mealtimes: ARFID and pediatric feeding disorder, the second of which is recent and may change, together mean that the range and amount of food the student eats is very limited, for medical and developmental reasons; this is not a matter of choice, pickiness, or defiance. During the school day this can mean eating little or nothing at lunch and snack and needing more time and adult support at meals, which can lower energy and stamina for learning later in the day, and can limit participation in the cafeteria and in class activities that involve food. Feeding skills, such as chewing and swallowing, are part of this student's feeding difficulty, so safe eating at school may depend on food texture, positioning, or closer adult supervision; the specifics should come from the family and the feeding team.
+  • Sleep and daytime alertness: A sleep disorder can leave the student short of sleep, which can reduce daytime alertness, attention, memory for new material, and emotional regulation, and can lead to late arrival or absences. Tiredness may show as irritability, restlessness, or inattention rather than visible sleepiness, and may vary from day to day.
+  • Seizure disorder: Seizures and the recovery period after them can cause missed learning time and, for some time afterward, tiredness, slowed thinking, and difficulty remembering recently taught material. Anti-seizure medication, where prescribed, can also affect alertness, attention, and processing speed. How much the school day is affected depends on the seizure type and how well seizures are controlled, which the student's clinicians can describe.
+
+────────────────────────────────────────────────────────────
+REQUEST FOR IEP TEAM MEETING
+────────────────────────────────────────────────────────────
+I understand that {Student Name} currently has an Individualized Education Program (IEP) in place. I respectfully request that the IEP team convene to review and update the IEP in light of the current evaluation findings documented above.
+
+Florida Rule 6A-6.03028(3)(j)2.c. asks the IEP Team to revise the IEP as appropriate to address information about the student provided by the parents, and I hope the enclosed evaluation is useful in that review. I ask that a meeting be scheduled at the family's earliest convenience to consider the following updates.
+
+────────────────────────────────────────────────────────────
+RECOMMENDED ACCOMMODATIONS
+────────────────────────────────────────────────────────────
+I recommend that the IEP team consider the following accommodations, calibrated to evaluation findings and individual educational need. These are clinical recommendations, not legal entitlements; the team's selection should reflect what the evaluation supports.
+
+Core ASD-Related Accommodations:
+The following accommodations have broad evidence support across the autism spectrum. Implementation should be calibrated to this student's developmental level and individual presentation.
+  • Predictable daily schedule with advance written or visual notice before transitions (schedule format and complexity calibrated to developmental level)
+  • Visual supports (format calibrated to developmental level and literacy). For younger or non-reading students: pictorial schedule and visual transition cues. For older or verbal students: written agenda, task checklists, or digital planner. Visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation across the autism spectrum
+
+Behavioral and Emotional Accommodations:
+  • Communication: AAC device access if applicable, visual and written directions in addition to verbal instructions, SLP consultation for classroom communication accommodations
+  • Language: simplified verbal instructions, extended response time
+  • Seizure disorder: individualized seizure action plan on file with school nurse; trained staff for emergency medication administration if applicable; post-ictal recovery accommodations (quiet rest space, reduced academic demands following a seizure event); activity restrictions per physician guidance
+  • Sleep disorder: teacher awareness of fatigue-related impact on attention and regulation; flexible pacing during periods of significant sleep disruption; consideration of reduced homework load during acute sleep disturbance periods
+  • ARFID: permission to bring safe foods from home for all meals and snacks; no staff pressure to eat school-provided foods; cafeteria seating accommodation away from aversive food stimuli; school nurse and 504 coordinator awareness of dietary restrictions and emergency contacts
+  • Pediatric Feeding Disorder: extended mealtime duration to accommodate oral-motor processing; adaptive utensils or positioning supports as recommended by feeding therapy team; permission to bring foods prepared to tolerated texture or presentation; staff awareness that mealtime difficulty is medical and developmental, not behavioral non-compliance; nurse health plan documenting any dysphagia precautions or choking risk protocols; SLP and/or OT feeding consultation to guide school mealtime support
+
+────────────────────────────────────────────────────────────
+Questions about this evaluation or these recommendations are welcome at our office, as are requests for physician input at the IEP meeting.
+
+Sincerely,
+
+
+___________________________________
+{Physician Name}, MD
+UF Behavior and Development Clinic
+
+Enclosure: Copy of UF Behavior and Development Clinic evaluation note dated {Date of Evaluation}

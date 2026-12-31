@@ -16,7 +16,7 @@ They have received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84
 ────────────────────────────────────────────────────────────
 EDUCATIONAL IMPACT
 ────────────────────────────────────────────────────────────
-These conditions result in the following challenges that require specialized support in the educational setting:
+These conditions are associated with the following challenges that require specialized support in the educational setting:
   • Social understanding: Difficulty with social comprehension, perspective-taking, and peer interaction that limits meaningful participation in group academic and social activities.
   • Behavior: Inflexibility with routine changes and transitions that causes significant distress and limits engagement with non-preferred tasks.
 
@@ -36,7 +36,7 @@ Special Education (Specialized Academic Instruction): Specially designed instruc
 
 Speech-Language Pathology (SLP): School-based SLP services are recommended to address the documented communication needs that directly affect classroom access. Recommended goals include: expressive language development: expanding sentence length and grammatical complexity, asking and answering questions about classroom content, and retelling events, short stories, and classroom activities in sequence, with visual supports as needed; social-pragmatic language: conversational turn-taking, perspective-taking in academic discussion, and understanding classroom social discourse.
 
-Counseling and Social-Emotional Support Services: School-based counseling is recommended to address the social-emotional and behavioral regulation needs documented above. Goals: coping skills for flexibility and transition management; social skill generalization in the school environment, reinforcing goals targeted in specialized social skills instruction.
+Counseling and Social-Emotional Support Services: School-based counseling is recommended to address the social-emotional and behavioral regulation needs documented above. Goals: coping skills for flexibility and transition management; social skill generalization in the school environment.
 
 ────────────────────────────────────────────────────────────
 RECOMMENDED ACCOMMODATIONS
@@ -45,10 +45,10 @@ I recommend that the IEP team consider the following accommodations, calibrated 
 
 Core ASD-Related Accommodations:
 The following accommodations have broad evidence support across the autism spectrum. Implementation should be calibrated to this student's developmental level and individual presentation.
-  • Visual supports (format calibrated to developmental level and literacy): pictorial schedule and visual transition cues for younger or non-reading students; written agenda, task checklists, or digital planner for older or verbal students — visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation across the autism spectrum
+  • Visual supports (format calibrated to developmental level and literacy). For younger or non-reading students: pictorial schedule and visual transition cues. For older or verbal students: written agenda, task checklists, or digital planner. Visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation across the autism spectrum
 
 Behavioral and Emotional Accommodations:
-  • Transition supports: individual advance warning before all transitions (verbal cue plus visual timer, minimum 5 minutes prior); visual schedule available at desk and on classroom board showing the full day sequence, with notation of any deviations from routine; first-then board or transition object to support predictability during activity changes; extended transition time built into schedule between high-demand activities; designated consistent staff greeter at morning arrival to establish routine and support regulation at the start of the school day; structured and consistent arrival and dismissal routine (same staff, same location, same sequence each day); early release from class before hallway crowding at dismissal to reduce sensory and transition load; parent-school daily communication system to flag morning home state that may affect school regulation (e.g., brief arrival note, communication app, or teacher check-in at drop-off)
+  • Transition supports: individual advance warning before all transitions (verbal cue plus visual timer, minimum 5 minutes prior); visual schedule available at desk and on classroom board showing the full day sequence, with notation of any deviations from routine; first-then board or transition object to support predictability during activity changes; extended transition time built into schedule between high-demand activities; designated consistent staff greeter at morning arrival to establish routine and support regulation at the start of the school day; structured and consistent arrival and dismissal routine (same staff, same location, same sequence each day); early release from class before hallway crowding at dismissal to reduce sensory and transition load; parent-school daily communication system to flag morning home state that may affect school regulation (e.g., brief arrival note, communication app, or teacher check-in at drop-off). This is an ongoing support and is not meant to be faded as the student does well.
 
 ────────────────────────────────────────────────────────────
 Questions about this evaluation or these recommendations are welcome at our office, as are requests for physician input at the IEP meeting.

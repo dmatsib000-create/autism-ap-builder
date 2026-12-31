@@ -20,6 +20,7 @@
 //   npm test                     golden lane then this lane
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { makeApp } from './harness.mjs';
 
 // { name, setup(S), check(app) } — check throws on failure.
@@ -1069,6 +1070,155 @@ const CASES = [
               const r=a.decodeSelections('APB1;dbpFollowUp=pcp;pcpOmit=tDocs,notARow;pcpFirst=tBehavior,tRegress;pcpExtra=typed', {dbpFollowUp:['pcp','dbp'],pcpOmit:ids,pcpFirst:ids});
               assert.deepEqual([...r.state.pcpOmit], ['tDocs']); assert.deepEqual([...r.state.pcpFirst], ['tBehavior','tRegress']);
               assert.deepEqual(r.ignored, ['pcpOmit','pcpExtra'], 'an unknown row id and the typed field are refused'); } },
+  // ── IEP letter: every co-occurring diagnosis the letter NAMES has an impact line ──
+  // The diagnosis paragraph says each one "can affect school functioning as described
+  // below". With no need ticked, the only impact lines are diagnosis-based, so a named
+  // diagnosis with none means the promise is broken (the gap this guards: ADHD named,
+  // nothing below it).
+  { name: 'IEP impact: each named co-occurring diagnosis prints a line, on every age band',
+    setup(S){},
+    check(){
+      const html=readFileSync(new URL('../autism-ap-builder.html', import.meta.url),'utf8');
+      const keys=[...html.matchAll(/data-key="comorbid" value="([a-z_]+)"/g)].map(m=>m[1]);
+      assert.ok(keys.length>20, 'comorbid checkboxes found');
+      let named=0;
+      for(const age of ['preschool','schoolAge','adolescent','youngAdult']) for(const status of ['confirmed','ruleOut']) for(const k of keys){
+        const a=makeApp(); a.S.ageGroup=age; a.S.diagStatus=status; a.S.schoolDoc='iep_needed';
+        a.S.comorbid.add(k); a.S.traumaIncludeInIEP=true;
+        const c=a._iepLetterContent();
+        if(!c.coDxs.length){ assert.equal(c.impacts.length,0,`${k}: not named, so no line`); continue; } // gi, arfid_suspected, catatonia_history
+        named++;
+        assert.equal(c.impacts.length, 1, `${k} (${age}, ${status}) is named but has ${c.impacts.length} impact lines`);
+        assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(c.impacts[0]), `${k}: no em dash, curly quote or square bracket in an impact line`);
+      }
+      // gi, arfid_suspected and catatonia_history are the only boxes the letter does not name.
+      assert.equal(named, 8*(keys.length-3), 'every other comorbid box is named on every band and status');
+    } },
+  // Two boxes at a time: a confirmed diagnosis and its suspected twin must not both be named,
+  // and no pair may leave the letter naming diagnoses with nothing below them.
+  { name: 'IEP impact: pairs of diagnoses keep the promise; confirmed wins over suspected in the name list',
+    setup(S){},
+    check(){
+      const html=readFileSync(new URL('../autism-ap-builder.html', import.meta.url),'utf8');
+      const keys=[...html.matchAll(/data-key="comorbid" value="([a-z_]+)"/g)].map(m=>m[1]);
+      for(let i=0;i<keys.length;i++) for(let j=i+1;j<keys.length;j++){
+        const a=makeApp(); a.S.ageGroup='schoolAge'; a.S.diagStatus='confirmed'; a.S.schoolDoc='iep_needed';
+        a.S.comorbid.add(keys[i]); a.S.comorbid.add(keys[j]); a.S.traumaIncludeInIEP=true;
+        const c=a._iepLetterContent(), pair=keys[i]+'+'+keys[j];
+        if(c.coDxs.length) assert.ok(c.impacts.length>=1&&c.impacts.length<=c.coDxs.length, `${pair}: ${c.coDxs.length} named, ${c.impacts.length} lines`);
+        const names=c.coDxs.join(' | ');
+        assert.ok(!(/suspected/.test(names)&&c.coDxs.length===2&&/Attention-Deficit.*Attention-Deficit|Feeding Disorder.*Feeding Disorder/.test(names)), `${pair}: confirmed and suspected both named`);
+        assert.ok(!/[\u2014\u2018\u2019\[\]]/.test(names+c.impacts.join(' ')+c.accomBeh.join(' ')+c.accomMH.join(' ')+c.accomMHLead), `${pair}: no em dash, curly quote or square bracket`);
+      }
+    } },
+  { name: 'IEP accommodations follow the diagnosis status: suspected ADHD, PFD without the skill domain, OCD without symptom content',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('adhd_suspected'); S.comorbid.add('pfd_chronic'); S.comorbid.add('ocd'); },
+    check(a){ let b=a._iepLetterContent().accomBeh.join('\n');
+              assert.match(b,/Attention \(ADHD suspected, not confirmed\)/); assert.ok(!/extended time on assessments/.test(b));
+              assert.ok(!/oral-motor|dysphagia|ritual|symmetry|contamination/.test(b));
+              a.S.pfdDomains.add('skill'); a.S.comorbid.add('adhd_inattentive'); b=a._iepLetterContent().accomBeh.join('\n');
+              assert.match(b,/dysphagia precautions/); assert.match(b,/Attention: extended time on assessments/); assert.ok(!/ADHD suspected/.test(b)); } },
+  // ── IEP letter: supports for anxiety, mood and OCD (council 2026-12-29) ──
+  // The group is time-limited by request; the autism supports are not. These cases pin the
+  // rules the council set: no number, no asserted treatment or episode, no bare prohibition,
+  // a review request inside every line, and a lead that names only supports the letter prints.
+  { name: 'IEP mental-health supports: own group, each line asks for review, nothing unrecorded is asserted',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; ['anxiety','ocd','depression'].forEach(k=>S.comorbid.add(k)); S.depressionSafety='positive'; },
+    check(a){ const c=a._iepLetterContent(); const all=c.accomMH.join('\n');
+              assert.equal(c.accomMH.length,3); assert.equal(c.accomMHHeading,'Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms');
+              assert.ok(!c.accomBeh.some(x=>/^(Anxiety|OCD|Depression|Mood)/.test(x)), 'none of the three stays in the behavioral list');
+              for(const l of c.accomMH) assert.match(l,/with the family at least as often as report cards or progress reports go home/, 'each line carries its own review request');
+              assert.ok(!/\d/.test(all+c.accomMHLead), 'no number or interval prints');
+              assert.ok(!/short-term|reduce/i.test(c.accomMHHeading));
+              assert.ok(!/during the episode|flexible deadlines|alternative materials|ritual|symmetry|contamination|keep these symptoms going|one calm/i.test(all));
+              assert.match(all,/treating clinician where there is one/); assert.match(all,/neither joining in nor stopping the student abruptly/);
+              assert.ok(!/suicid|self-harm|safety screen|positive/i.test(all), 'the depression safety screen never reaches the group');
+              const t=a.generateIEPLetterPlain(), h=a.generateIEPLetterHTML();
+              for(const out of [t,h]){ assert.ok(out.includes('Supports for Anxiety, Mood, and Obsessive-Compulsive Symptoms')); assert.ok(out.includes('This applies only to this group.')); }
+              a.S.schoolSvc.add('counseling'); const cs=a.generateIEPLetterPlain(); const og=(cs.match(/support with obsessive-compulsive symptoms[^;.]*/)||[''])[0];
+              // The whole goal is pinned, ending included: the maintainer kept "coordinated with outpatient treatment" unhedged (2026-12-31).
+              assert.equal(og,'support with obsessive-compulsive symptoms during the school day, keeping to the response agreed with the family and coordinated with outpatient treatment', 'OCD has a counseling goal');
+              // Checked on the OCD clause alone: the anxiety goal beside it legitimately says "graduated exposure".
+              assert.ok(!/exposure|reassur|refus|block|prevent/i.test(og), 'the OCD goal is support, not school-run exposure work');
+              a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety');
+              a.S.comorbid.add('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety and Mood');
+              a.S.comorbid.delete('anxiety'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Mood and Energy');
+              a.S.comorbid.delete('depression'); assert.equal(a._iepLetterContent().accomMHHeading,''); a.S.comorbid.add('anxiety');
+              a.S.ageGroup='preschool'; assert.match(a._iepLetterContent().accomMH[0],/^Anxiety: supports that help the child join in/); } },
+  { name: 'A&P note: anxiety, mood and OCD accommodations follow the letter (reviewed, nothing open-ended, safety screen excluded)',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; ['anxiety','ocd','depression'].forEach(k=>S.comorbid.add(k)); S.depressionSafety='positive'; },
+    check(a){ const n=a.generateNote(); const t=[n.main,n.assessment,n.plan].join('\n'); const i=t.indexOf('  Supports for Anxiety, Mood, and OCD (');
+              assert.ok(i>0, 'the note prints the group under its own sub-heading');
+              const grp=t.slice(i).split('\n').slice(0,4).join('\n');
+              assert.match(grp,/adjusted or reduced as the student improves; the autism supports above are ongoing\):/);
+              assert.match(grp,/- Anxiety: supports that help the student take part/); assert.match(grp,/- OCD: extra time for a defined period/); assert.match(grp,/- Mood and energy: during a period of low mood/);
+              assert.match(grp,/treating clinician where there is one/);
+              assert.ok(!/\d/.test(grp), 'no number or interval');
+              assert.ok(!/suicid|self-harm|safety screen|positive|during the episode/i.test(grp));
+              assert.ok(!/flexible deadlines|anxiety-driven avoidance/.test(t), 'the open-ended deadline is gone from the note');
+              a.S.comorbid.delete('anxiety'); a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression');
+              const m=a.generateNote(); assert.ok(![m.main,m.assessment,m.plan].join('\n').includes('Supports for Anxiety, Mood, and OCD')); } },
+  { name: 'IEP counseling: the social skills goal needs a social basis, and names the social skills service only when it is requested',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='ruleOut'; S.schoolDoc='iep_needed'; S.comorbid.add('ocd'); S.schoolSvc.add('counseling'); },
+    check(a){ const cs=()=>a._iepLetterContent().svContent.counseling; const soc=/social skill generalization in the school environment/;
+              assert.ok(!soc.test(cs()), 'autism ruled out, OCD alone: no social goal'); assert.match(cs(),/Goals: support with obsessive-compulsive symptoms/);
+              a.S.comorbid.delete('ocd'); assert.ok(!/Goals:/.test(cs()), 'no goal applies: no empty "Goals:"'); assert.match(cs(),/documented above\.$/);
+              for(const [why,on,off] of [['criterion A1',S=>S.criteriaA.add('a1'),S=>S.criteriaA.delete('a1')],['criterion A2',S=>S.criteriaA.add('a2'),S=>S.criteriaA.delete('a2')],['criterion A3',S=>S.criteriaA.add('a3'),S=>S.criteriaA.delete('a3')],
+                                         ['a social need',S=>S.needsSocial.add('reciprocity'),S=>S.needsSocial.delete('reciprocity')],['boundary concern',S=>S.needsBehavior.add('boundaryViol'),S=>S.needsBehavior.delete('boundaryViol')],
+                                         ['pragmatic language',S=>S.langModifiers.add('pragmatic'),S=>S.langModifiers.delete('pragmatic')],['autism suspected',S=>{S.diagStatus='suspected';},S=>{S.diagStatus='ruleOut';}]]){
+                on(a.S); assert.match(cs(),soc,why+' gives the goal a basis'); off(a.S); assert.ok(!soc.test(cs()),why+' removed'); }
+              // A ticked social skills service is the clinician's override: it prints with no other basis, and the counseling goal follows it.
+              a.S.schoolSvc.add('social_skills_school'); assert.match(a._iepLetterContent().svContent.social_skills_school,/^Social Skills Instruction: Structured social skills instruction/,'ruled out, no social finding: the ticked service still prints'); assert.match(a.generateIEPLetterPlain(),/Social Skills Instruction:/);
+              assert.match(cs(),/reinforcing goals targeted in specialized social skills instruction\.$/);
+              a.S.schoolSvc.delete('social_skills_school'); assert.ok(!soc.test(cs()),'service unticked: no basis again');
+              a.S.diagStatus='confirmed'; assert.match(cs(),/social skill generalization in the school environment\.$/, 'no social skills service: the goal does not refer to one');
+              a.S.schoolSvc.add('social_skills_school'); assert.match(cs(),/school environment, reinforcing goals targeted in specialized social skills instruction\.$/); } },
+  { name: 'IEP mental-health supports: the lead names only ongoing supports this letter prints',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('anxiety'); },
+    check(a){ let c=a._iepLetterContent();
+              assert.match(c.accomMHLead,/The daily schedule, visual supports, and advance notice of changes elsewhere in this letter meet an ongoing need/);
+              assert.ok(!/other accommodations/.test(c.accomMHLead), 'Safety supervision is itself written to be reduced');
+              // Rigidity moves the schedule into Transition supports: the lead must follow it there.
+              a.S.needsBehavior.add('rigidity'); a.S.emotionalReg=true; c=a._iepLetterContent();
+              assert.ok(c.accomBeh.some(x=>/^Transition supports:.*This is an ongoing support and is not meant to be faded as the student does well\.$/.test(x)), 'the bullet says so itself: it is copied alone into the plan'); assert.ok(!/daily schedule/.test(c.accomMHLead));
+              assert.match(c.accomMHLead,/Visual supports, advance notice of changes, transition supports, and regulation supports elsewhere/);
+              assert.ok(c.accomBeh.some(x=>/^Emotional regulation: access to a designated calm-down space/.test(x)), 'the regulation line is left alone');
+              // Autism ruled out, depression only, no supporting finding: nothing ongoing prints, so the lead claims nothing.
+              const b=a.S; b.needsBehavior.delete('rigidity'); b.emotionalReg=false; b.comorbid.delete('anxiety'); b.comorbid.add('depression'); b.diagStatus='ruleOut'; c=a._iepLetterContent();
+              assert.equal(c.accomCore.length,0); assert.ok(/This applies only to this group\.$/.test(c.accomMHLead), c.accomMHLead);
+              b.comorbid.delete('depression'); c=a._iepLetterContent(); assert.equal(c.accomMH.length,0); assert.ok(!a.generateIEPLetterPlain().includes('Supports for')); } },
+  { name: 'IEP letter leaves a past episode of catatonia out; the primary care list keeps its row',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('catatonia_history'); },
+    check(a){ const t=a.generateIEPLetterPlain(); assert.ok(!/catatonia/i.test(t)); assert.ok(!/sensitive diagnosis/.test(a.generateIEPLetterHTML()));
+              a.S.comorbid.add('catatonia'); assert.match(a.generateIEPLetterPlain(),/catatonia \(active features\)/); } },
+  // The reminder is for the clinician. It lives in the preview builder only; the Word copy is
+  // built inside a click handler this lane cannot call, so the source check covers it.
+  { name: 'IEP sensitive-diagnosis reminder: preview only, never in the pasted letter',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('ocd'); },
+    check(a){ assert.match(a.generateIEPLetterHTML(),/names a sensitive diagnosis/); assert.ok(!/sensitive diagnosis/.test(a.generateIEPLetterPlain()));
+              const html=readFileSync(new URL('../autism-ap-builder.html', import.meta.url),'utf8');
+              assert.equal(html.split('names a sensitive diagnosis').length-1, 1, 'the reminder is written once, in the preview builder');
+              a.S.comorbid.delete('ocd'); assert.ok(!/sensitive diagnosis/.test(a.generateIEPLetterHTML())); } },
+  { name: 'IEP impact: trauma prints no line and no label without the per-letter opt-in',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('trauma'); },
+    check(a){ const c=a._iepLetterContent(); assert.equal(c.coDxs.length,0); assert.equal(c.impacts.length,0);
+              a.S.traumaIncludeInIEP=true; const d=a._iepLetterContent(); assert.equal(d.coDxs.length,1); assert.match(d.impacts[0],/^Stress response: /); assert.ok(!/trauma/i.test(d.impacts[0])); } },
+  { name: 'IEP impact: suspected ADHD never borrows confirmed wording; confirmed wins when both are ticked',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('adhd_suspected'); },
+    check(a){ let i=a._iepLetterContent().impacts; assert.equal(i.length,1); assert.match(i[0],/is suspected and has not been confirmed/); assert.ok(!/ADHD can affect/.test(i[0]));
+              a.S.comorbid.add('adhd_hyperactive'); i=a._iepLetterContent().impacts; assert.equal(i.length,1); assert.match(i[0],/^Activity level and impulse control: ADHD can affect/); } },
+  { name: 'IEP impact: feeding-skill safety sentence prints only when that PFD domain is ticked, never for suspected',
+    setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('pfd_chronic'); },
+    check(a){ const line=()=>a._iepLetterContent().impacts.join('\n');
+              assert.ok(!/safe eating|school nurse/.test(line()), 'no domain ticked: no safety sentence');
+              a.S.pfdDomains.add('medical'); assert.match(line(),/school nurse should confirm/); assert.ok(!/safe eating/.test(line()));
+              a.S.pfdDomains.add('skill'); assert.match(line(),/safe eating at school/); assert.ok(!/school nurse should confirm/.test(line()));
+              a.S.comorbid.delete('pfd_chronic'); a.S.comorbid.add('pfd_suspected');
+              assert.match(line(),/has not been confirmed/); assert.ok(!/safe eating at school/.test(line()), 'stale domains do not reach a suspected line');
+              const c=a._iepLetterContent(); assert.ok(c.accomBeh.some(x=>/^Feeding \(evaluation pending\)/.test(x))); assert.ok(!c.accomBeh.some(x=>/oral-motor|dysphagia/.test(x))); } },
+  { name: 'IEP impact: the depression safety screen never reaches the letter',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('depression'); S.depressionSafety='positive'; S.schoolSvc.add('counseling'); },
+    check(a){ const t=a.generateIEPLetterPlain(); assert.match(t,/Mood and energy: /); assert.ok(!/suicid|self-harm|safety screen|positive/i.test(t)); } },
 ];
 
 

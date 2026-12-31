@@ -11,14 +11,16 @@ I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Stud
 
 Specifically, I am requesting that the team review the current 504 Plan and consider whether {Student Name} now meets eligibility for an Individualized Education Program under IDEA. The findings supporting that request are set out below, together with the services and accommodations I recommend.
 
-They have received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 2 (requiring substantial support), confirmed at the evaluation referenced above. In addition, they carry the following co-occurring diagnoses, each of which contributes to the educational challenges described below: Attention-Deficit/Hyperactivity Disorder, combined presentation (ADHD); an anxiety disorder.
+They have received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 2 (requiring substantial support), confirmed at the evaluation referenced above. In addition, they carry the following co-occurring diagnoses, each of which can affect school functioning as described below: Attention-Deficit/Hyperactivity Disorder, combined presentation (ADHD); an anxiety disorder.
 
 ────────────────────────────────────────────────────────────
 EDUCATIONAL IMPACT
 ────────────────────────────────────────────────────────────
-These conditions result in the following challenges that require specialized support in the educational setting:
+These conditions are associated with the following challenges that require specialized support in the educational setting:
   • Social understanding: Difficulty with social comprehension, perspective-taking, and peer interaction that limits meaningful participation in group academic and social activities.
   • Behavior: Difficulty with emotional regulation and behavioral compliance that interrupts instruction for this student and peers.
+  • Attention, activity level, and impulse control: ADHD can affect sustaining attention during instruction and independent work, following multi-step directions, organizing materials, managing time, and completing and turning in assignments, as well as remaining seated, waiting for a turn, and holding back impulsive responses during instruction and group work. These difficulties can reduce access to instruction and the amount of work completed, even when the student understands the material.
+  • Anxiety: An anxiety disorder can lead a student to avoid or withdraw from situations that feel threatening, such as speaking in class, tests, unfamiliar activities, or less-structured times of day, and can reduce concentration, work completion, and attendance. It does not always show as stated worry; it may show as physical complaints, irritability, avoidance, or shutting down, and can be mistaken for a behavior problem.
 
 ────────────────────────────────────────────────────────────
 REQUEST FOR IEP ELIGIBILITY EVALUATION AND/OR 504 REVIEW
@@ -32,7 +34,7 @@ RECOMMENDED SERVICES
 ────────────────────────────────────────────────────────────
 If eligible for special education services, I recommend the IEP include the following:
 
-Counseling and Social-Emotional Support Services: School-based counseling is recommended to address the social-emotional and behavioral regulation needs documented above. Goals: anxiety management strategies (graduated exposure, relaxation techniques, cognitive coping) adapted for the school setting; social skill generalization in the school environment, reinforcing goals targeted in specialized social skills instruction.
+Counseling and Social-Emotional Support Services: School-based counseling is recommended to address the social-emotional and behavioral regulation needs documented above. Goals: anxiety management strategies (graduated exposure, relaxation techniques, cognitive coping) adapted for the school setting; social skill generalization in the school environment.
 
 Low Student-to-Teacher Ratio Classroom: A small group or self-contained classroom setting with a low student-to-teacher ratio is recommended. The structured, lower-stimulation environment of a small classroom supports sensory regulation, individualized instructional pacing, and behavioral consistency that is not reliably achievable in a general education classroom of typical size without highly intensive support.
 
@@ -44,11 +46,14 @@ I recommend that the IEP team consider the following accommodations, calibrated 
 Core ASD-Related Accommodations:
 The following accommodations have broad evidence support across the autism spectrum. Implementation should be calibrated to this student's developmental level and individual presentation.
   • Predictable daily schedule with advance written or visual notice before transitions (schedule format and complexity calibrated to developmental level)
-  • Visual supports (format calibrated to developmental level and literacy): pictorial schedule and visual transition cues for younger or non-reading students; written agenda, task checklists, or digital planner for older or verbal students — visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation across the autism spectrum
+  • Visual supports (format calibrated to developmental level and literacy). For younger or non-reading students: pictorial schedule and visual transition cues. For older or verbal students: written agenda, task checklists, or digital planner. Visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation across the autism spectrum
 
 Behavioral and Emotional Accommodations:
   • Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks
-  • Anxiety: designated calm-down space, graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance, advance notice before schedule changes
+
+Supports for Anxiety:
+The supports below are meant to be reviewed and adjusted or reduced as the student improves, by the team with the family. This applies only to this group. The daily schedule, visual supports, and advance notice of changes elsewhere in this letter meet an ongoing need; a student doing well with them in place is a sign they are working, not a reason to remove them.
+  • Anxiety: supports that help the student take part rather than avoid, such as a brief break in an agreed quiet place with a planned return to the activity, taking a difficult task in a smaller step first (for example presenting to one adult or a small group before the whole class), and a new date agreed whenever a deadline is moved, with the work still completed. I ask the team to review these supports with the family at least as often as report cards or progress reports go home, to reduce them one step at a time as the student manages more, and to restore a support if the student struggles after a step.
 
 ────────────────────────────────────────────────────────────
 Questions about this evaluation or these recommendations are welcome at our office, as are requests for physician input at the IEP meeting.

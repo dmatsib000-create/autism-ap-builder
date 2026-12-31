@@ -13,7 +13,7 @@ Specifically, I am requesting a comprehensive multidisciplinary evaluation to de
 
 She was referred to this clinic for evaluation of concerns in the following areas: social communication and interaction; adaptive functioning; motor development. That evaluation did not establish a single unifying medical diagnosis. Autism spectrum disorder was considered and criteria were not met.
 
-The functional impairments described below were directly observed at this evaluation and stand on their own. Under IDEA, eligibility rests on whether the district's evaluation identifies a disability that adversely affects educational performance and creates a need for specially designed instruction; a medical diagnosis is neither required for that determination nor sufficient to establish it (34 C.F.R. §300.8). I hope the findings below are useful to the team, whose evaluation will draw on sources I do not have, including the school's own observations of this student across the day.
+The functional findings described below were documented at this evaluation and stand on their own. Under IDEA, eligibility rests on whether the district's evaluation identifies a disability that adversely affects educational performance and creates a need for specially designed instruction; a medical diagnosis is neither required for that determination nor sufficient to establish it (34 C.F.R. §300.8). I hope the findings below are useful to the team, whose evaluation will draw on sources I do not have, including the school's own observations of this student across the day.
 
 Speech-language pathology, occupational therapy, and physical therapy are related services available under any eligibility category (34 C.F.R. §300.34). The communication and motor findings described here support those services whichever category the team determines.
 
@@ -22,7 +22,7 @@ Educational eligibility should not be assigned on the basis of this physician le
 ────────────────────────────────────────────────────────────
 EDUCATIONAL IMPACT
 ────────────────────────────────────────────────────────────
-The findings below affect educational performance and require specialized support in the school setting:
+The findings below bear on educational performance and on the support needed in the school setting:
   • Communication: Significant difficulty with verbal and nonverbal communication, including understanding classroom instructions, expressing needs, and participating in peer conversation and group activities.
   • Motor skills: Motor difficulties affecting participation in playground and movement activities, within the classroom.
   • Adaptive skills: Difficulty with daily living and self-care skills that affect independent functioning within the school setting.
@@ -60,7 +60,7 @@ I recommend that the IEP team consider the following accommodations, calibrated 
 
 Structure and Predictability Accommodations:
 The following accommodations are supported by the specific findings documented in this evaluation. Implementation should be calibrated to this student's developmental level and individual presentation.
-  • Visual supports (format calibrated to developmental level and literacy): pictorial schedule and visual transition cues for younger or non-reading students; written agenda, task checklists, or digital planner for older or verbal students — visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation for students with communication, attention, and self-regulation needs
+  • Visual supports (format calibrated to developmental level and literacy). For younger or non-reading students: pictorial schedule and visual transition cues. For older or verbal students: written agenda, task checklists, or digital planner. Visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation for students with communication, attention, and self-regulation needs
 
 Individually Indicated Accommodations:
   • Motor accommodations: support for gross motor and playground participation, with physical therapy or adapted physical education consultation if the team finds it indicated

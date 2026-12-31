@@ -1,0 +1,70 @@
+PHYSICIAN RECOMMENDATION FOR SPECIAL EDUCATION SERVICES
+Initial Special Education Evaluation Request
+
+Date: {Date}
+
+Re: {Student Name} | Developmental and behavioral evaluation completed (ICD-10: Z03.89)
+
+To Whom It May Concern:
+
+I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Student Name} on {Date of Evaluation} and am writing to provide a formal medical recommendation in support of the family's request for special education services under the Individuals with Disabilities Education Act (IDEA).
+
+Specifically, I am requesting a comprehensive multidisciplinary evaluation to determine eligibility for special education services. Florida allows 60 calendar days from written parental consent for that evaluation, with the exclusions the rule provides. The findings supporting that request are set out below, together with the eligibility categories I would ask the team to consider.
+
+He was referred to this clinic for evaluation of concerns in social communication and interaction. That evaluation documented the following diagnoses, each of which can affect educational performance: Attention-Deficit/Hyperactivity Disorder, predominantly inattentive presentation (ADHD); an anxiety disorder; a language disorder. Autism spectrum disorder was considered and criteria were not met.
+
+The functional findings described below were documented at this evaluation and stand on their own. Under IDEA, eligibility rests on whether the district's evaluation identifies a disability that adversely affects educational performance and creates a need for specially designed instruction; a medical diagnosis is neither required for that determination nor sufficient to establish it (34 C.F.R. §300.8). I hope the findings below are useful to the team, whose evaluation will draw on sources I do not have, including the school's own observations of this student across the day.
+
+────────────────────────────────────────────────────────────
+EDUCATIONAL IMPACT
+────────────────────────────────────────────────────────────
+The findings below bear on educational performance and on the support needed in the school setting:
+  • Language: A language disorder can affect understanding spoken directions and classroom discussion, learning and using new vocabulary, putting ideas into sentences when speaking and writing, and understanding what is read. These difficulties can limit how much instruction the student takes in and how fully the student can show what has been learned, across subjects.
+  • Social understanding: Difficulty with social comprehension, perspective-taking, and peer interaction that limits meaningful participation in group academic and social activities.
+  • Attention and organization: ADHD can affect sustaining attention during instruction and independent work, following multi-step directions, organizing materials, and completing assignments. These difficulties can reduce access to instruction and the amount of work completed, even when the student understands the material.
+  • Anxiety: An anxiety disorder can lead a student to avoid or withdraw from situations that feel threatening, such as speaking in class, tests, unfamiliar activities, or less-structured times of day, and can reduce concentration, work completion, and attendance. It does not always show as stated worry; it may show as physical complaints, irritability, avoidance, or shutting down, and can be mistaken for a behavior problem.
+
+────────────────────────────────────────────────────────────
+REQUEST FOR SPECIAL EDUCATION EVALUATION
+────────────────────────────────────────────────────────────
+{Student Name} presents with documented functional impairments that affect educational performance, described in the Educational Impact section above. IDEA's child find requirement reaches a student suspected of having a disability even when that student is advancing from grade to grade (34 C.F.R. §300.111(c)(1)), so passing grades need not delay the evaluation.
+
+The evaluation should include assessment of: cognitive abilities, academic achievement, adaptive behavior, communication skills, behavioral and social-emotional functioning, and sensory-motor development.
+
+────────────────────────────────────────────────────────────
+ELIGIBILITY CATEGORIES FOR THE TEAM TO CONSIDER
+────────────────────────────────────────────────────────────
+To help the district assign the right evaluators, the following eligibility categories are the ones this evaluation supports considering. The determination itself belongs to the team; this is clinical input, not a conclusion about eligibility.
+
+  • Language Impaired (Florida Rule 6A-6.030121): documented receptive and/or expressive language needs affecting access to instruction. Florida evaluates language and speech eligibility separately, so both may be worth considering.
+  • Other Health Impaired (Florida Rule 6A-6.030152): limited strength, vitality, or alertness with respect to the educational environment, due to a chronic or acute health condition documented at this evaluation, that adversely affects educational performance. Attention-deficit/hyperactivity disorder and epilepsy are named among qualifying conditions in this category.
+
+────────────────────────────────────────────────────────────
+RECOMMENDED ACCOMMODATIONS
+────────────────────────────────────────────────────────────
+I recommend that the IEP team consider the following accommodations, calibrated to evaluation findings and individual educational need. These are clinical recommendations, not legal entitlements; the team's selection should reflect what the evaluation supports.
+
+Structure and Predictability Accommodations:
+The following accommodations are supported by the specific findings documented in this evaluation. Implementation should be calibrated to this student's developmental level and individual presentation.
+  • Predictable daily schedule with advance written or visual notice before transitions (schedule format and complexity calibrated to developmental level)
+  • Visual supports (format calibrated to developmental level and literacy). For younger or non-reading students: pictorial schedule and visual transition cues. For older or verbal students: written agenda, task checklists, or digital planner. Visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation for students with communication, attention, and self-regulation needs
+
+Behavioral and Emotional Accommodations:
+  • Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks
+  • Language: simplified verbal instructions, extended response time, written directions provided alongside verbal
+
+Supports for Anxiety:
+The supports below are meant to be reviewed and adjusted or reduced as the student improves, by the team with the family. This applies only to this group. The daily schedule, visual supports, and advance notice of changes elsewhere in this letter meet an ongoing need; a student doing well with them in place is a sign they are working, not a reason to remove them.
+  • Anxiety: supports that help the student take part rather than avoid, such as a brief break in an agreed quiet place with a planned return to the activity, taking a difficult task in a smaller step first (for example presenting to one adult or a small group before the whole class), and a new date agreed whenever a deadline is moved, with the work still completed. I ask the team to review these supports with the family at least as often as report cards or progress reports go home, to reduce them one step at a time as the student manages more, and to restore a support if the student struggles after a step.
+
+────────────────────────────────────────────────────────────
+Questions about this evaluation or these recommendations are welcome at our office, as are requests for physician input at the IEP meeting.
+
+Sincerely,
+
+
+___________________________________
+{Physician Name}, MD
+UF Behavior and Development Clinic
+
+Enclosure: Copy of UF Behavior and Development Clinic evaluation note dated {Date of Evaluation}

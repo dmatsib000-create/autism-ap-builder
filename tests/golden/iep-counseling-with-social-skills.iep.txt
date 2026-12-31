@@ -1,0 +1,63 @@
+PHYSICIAN RECOMMENDATION FOR SPECIAL EDUCATION SERVICES
+Initial Special Education Evaluation Request
+
+Date: {Date}
+
+Re: {Student Name} | Autism Spectrum Disorder (ICD-10: F84.0) — Level 1 (requiring support)
+
+To Whom It May Concern:
+
+I am a pediatrician at the UF Behavior and Development Clinic. I evaluated {Student Name} on {Date of Evaluation} and am writing to provide a formal medical recommendation in support of the family's request for special education services under the Individuals with Disabilities Education Act (IDEA).
+
+Specifically, I am requesting a comprehensive multidisciplinary evaluation to determine eligibility for special education services. Florida allows 60 calendar days from written parental consent for that evaluation, with the exclusions the rule provides. The findings supporting that request are set out below, together with the services and accommodations I recommend.
+
+She has received a diagnosis of Autism Spectrum Disorder (ASD) (ICD-10-CM: F84.0), classified as Level 1 (requiring support), confirmed at the evaluation referenced above. In addition, she carries the following co-occurring diagnoses, each of which can affect school functioning as described below: an anxiety disorder.
+
+────────────────────────────────────────────────────────────
+EDUCATIONAL IMPACT
+────────────────────────────────────────────────────────────
+These conditions are associated with the following challenges that require specialized support in the educational setting:
+  • Social understanding: Difficulty with social comprehension, perspective-taking, and peer interaction that limits meaningful participation in group academic and social activities.
+  • Anxiety: An anxiety disorder can lead a student to avoid or withdraw from situations that feel threatening, such as speaking in class, tests, unfamiliar activities, or less-structured times of day, and can reduce concentration, work completion, and attendance. It does not always show as stated worry; it may show as physical complaints, irritability, avoidance, or shutting down, and can be mistaken for a behavior problem.
+
+────────────────────────────────────────────────────────────
+REQUEST FOR SPECIAL EDUCATION EVALUATION
+────────────────────────────────────────────────────────────
+Based on the above diagnosis and identified educational impact, I strongly recommend that {Student Name} receive a comprehensive evaluation for special education eligibility under IDEA, including consideration of the Autism Spectrum Disorder eligibility category (34 C.F.R. §300.8(c)(1); Florida Rule 6A-6.03023) and any additional eligibility categories supported by the evaluation results.
+
+The evaluation should include assessment of: cognitive abilities, academic achievement, adaptive behavior, communication skills, behavioral and social-emotional functioning, and sensory-motor development.
+
+────────────────────────────────────────────────────────────
+RECOMMENDED SERVICES
+────────────────────────────────────────────────────────────
+If eligible for special education services, I recommend the IEP include the following:
+
+Counseling and Social-Emotional Support Services: School-based counseling is recommended to address the social-emotional and behavioral regulation needs documented above. Goals: anxiety management strategies (graduated exposure, relaxation techniques, cognitive coping) adapted for the school setting; social skill generalization in the school environment, reinforcing goals targeted in specialized social skills instruction.
+
+Social Skills Instruction: Structured, autism-specific social skills instruction within the school setting is recommended. Goals: peer interaction initiation, conversational reciprocity, cooperative work skills, and understanding and navigating social expectations in group academic and recess settings.
+
+────────────────────────────────────────────────────────────
+RECOMMENDED ACCOMMODATIONS
+────────────────────────────────────────────────────────────
+I recommend that the IEP team consider the following accommodations, calibrated to evaluation findings and individual educational need. These are clinical recommendations, not legal entitlements; the team's selection should reflect what the evaluation supports.
+
+Core ASD-Related Accommodations:
+The following accommodations have broad evidence support across the autism spectrum. Implementation should be calibrated to this student's developmental level and individual presentation.
+  • Predictable daily schedule with advance written or visual notice before transitions (schedule format and complexity calibrated to developmental level)
+  • Visual supports (format calibrated to developmental level and literacy). For younger or non-reading students: pictorial schedule and visual transition cues. For older or verbal students: written agenda, task checklists, or digital planner. Visual representation of schedules, task steps, and expectations reduces transition anxiety and supports regulation across the autism spectrum
+
+Supports for Anxiety:
+The supports below are meant to be reviewed and adjusted or reduced as the student improves, by the team with the family. This applies only to this group. The daily schedule, visual supports, and advance notice of changes elsewhere in this letter meet an ongoing need; a student doing well with them in place is a sign they are working, not a reason to remove them.
+  • Anxiety: supports that help the student take part rather than avoid, such as a brief break in an agreed quiet place with a planned return to the activity, taking a difficult task in a smaller step first (for example presenting to one adult or a small group before the whole class), and a new date agreed whenever a deadline is moved, with the work still completed. I ask the team to review these supports with the family at least as often as report cards or progress reports go home, to reduce them one step at a time as the student manages more, and to restore a support if the student struggles after a step.
+
+────────────────────────────────────────────────────────────
+Questions about this evaluation or these recommendations are welcome at our office, as are requests for physician input at the IEP meeting.
+
+Sincerely,
+
+
+___________________________________
+{Physician Name}, MD
+UF Behavior and Development Clinic
+
+Enclosure: Copy of UF Behavior and Development Clinic evaluation note dated {Date of Evaluation}
