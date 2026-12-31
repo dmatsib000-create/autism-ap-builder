@@ -3912,7 +3912,6 @@ function generateNote() {
       // Group 2: Behavioral and Emotional
       const accomBeh=[];
       if(hasConfirmedADHD()||S.comorbid.has('adhd_suspected')) accomBeh.push('Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks');
-      if(S.comorbid.has('anxiety')) accomBeh.push('Anxiety: designated calm-down space, graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance, advance notice before schedule changes');
       if(S.needsComm.size) accomBeh.push('Communication: AAC device access if applicable, visual and written directions in addition to verbal instructions, SLP consultation for classroom communication accommodations');
       if(S.comorbid.has('language_disorder')) accomBeh.push('Language: simplified verbal instructions, written directions provided alongside verbal, extended response time');
       if(S.needsBehavior.has('pica')) accomBeh.push('Pica safety: environmental safety audit of all student areas; direct staff supervision during transitions and mealtimes; school nurse notification with emergency ingestion action plan');
@@ -3929,7 +3928,18 @@ function generateNote() {
       if(S.comorbid.has('ld_suspected')&&!hasLDConfirmed())
         accomAcad.push('Academic supports pending psychoeducational evaluation: domain-specific accommodations (e.g., text-to-speech, calculator access, keyboarding alternative) should be implemented as supported by evaluation findings; in the interim, extended time and chunked assignments may be appropriate.');
 
-      const anyAccom=accomASD.length||accomBeh.length||accomAcad.length;
+      // Group 4: anxiety, mood and OCD. The chart's short form of the IEP letter's accomMH group
+      // (council 2026-12-29; brought to the note by the maintainer on 2026-12-31). Written for
+      // the medical record, so it is not the letter's text, but it obeys the same rules: these
+      // supports are reviewed and stepped down, nothing open-ended, no number or interval, no
+      // asserted treatment or episode, no instruction to withhold reassurance, and nothing from
+      // the depression safety screen. See docs/branching-logic.md section 10.12.
+      const accomMH=[];
+      if(S.comorbid.has('anxiety')) accomMH.push('Anxiety: supports that help the student take part rather than avoid (brief break with a planned return, a smaller first step, deadlines moved to an agreed new date with the work still completed); reduced in steps as the student manages more, restored if the student struggles');
+      if(S.comorbid.has('ocd')) accomMH.push('OCD: extra time for a defined period where obsessive-compulsive symptoms slow the work, not left open-ended; staff response agreed with the family, and with the treating clinician where there is one (neither joining in nor stopping the student abruptly); no discipline for these behaviors');
+      if(S.comorbid.has('depression')) accomMH.push('Mood and energy: during a period of low mood, a temporary reduction in the amount of work with agreed catch-up dates, support to keep attending and taking part, and a regular check-in with one named adult; usual workload restored in steps');
+
+      const anyAccom=accomASD.length||accomBeh.length||accomMH.length||accomAcad.length;
       if(anyAccom){
         L.push('');
         L.push('Recommended IEP/504 accommodations based on current evaluation findings:');
@@ -3938,6 +3948,10 @@ function generateNote() {
         if(accomBeh.length){
           L.push('  Behavioral and Emotional Accommodations:');
           accomBeh.forEach(a=>L.push('    - '+a));
+        }
+        if(accomMH.length){
+          L.push('  Supports for Anxiety, Mood, and OCD (reviewed by the school team with the family at least as often as report cards or progress reports go home, and adjusted or reduced as the student improves; the autism supports above are ongoing):');
+          accomMH.forEach(a=>L.push('    - '+a));
         }
         if(accomAcad.length){
           L.push('  Academic Accommodations:');

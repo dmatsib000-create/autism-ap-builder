@@ -76,10 +76,11 @@ Recommended IEP/504 accommodations based on current evaluation findings:
     - Sensory accommodations: reduced auditory and visual stimulation as needed; scheduled movement breaks; sensory toolkit (noise-canceling headphones, fidget tools, sunglasses); alternative seating options (wiggle cushion, standing desk)
   Behavioral and Emotional Accommodations:
     - Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks
-    - Anxiety: designated calm-down space, graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance, advance notice before schedule changes
     - Communication: AAC device access if applicable, visual and written directions in addition to verbal instructions, SLP consultation for classroom communication accommodations
     - Language: simplified verbal instructions, written directions provided alongside verbal, extended response time
     - Emotional regulation: designated calm-down space; break pass for self-initiated regulation breaks; de-escalation plan on file with all staff; advance notice of schedule changes
+  Supports for Anxiety, Mood, and OCD (reviewed by the school team with the family at least as often as report cards or progress reports go home, and adjusted or reduced as the student improves; the autism supports above are ongoing):
+    - Anxiety: supports that help the student take part rather than avoid (brief break with a planned return, a smaller first step, deadlines moved to an agreed new date with the work still completed); reduced in steps as the student manages more, restored if the student struggles
   Academic Accommodations:
     - Academic supports pending psychoeducational evaluation: domain-specific accommodations (e.g., text-to-speech, calculator access, keyboarding alternative) should be implemented as supported by evaluation findings; in the interim, extended time and chunked assignments may be appropriate.
   Note: School-based therapy (OT, SLP, PT) and clinic-based therapy address different goals and environments; concurrent services are medically appropriate and billable when IEP goals and clinic goals are documented as distinct. Families should not be advised to choose one setting over the other without prior authorization review.

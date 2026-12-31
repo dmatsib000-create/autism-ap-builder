@@ -1138,6 +1138,19 @@ const CASES = [
               a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety');
               a.S.comorbid.add('depression'); assert.equal(a._iepLetterContent().accomMHHeading,'Supports for Anxiety and Mood');
               a.S.ageGroup='preschool'; assert.match(a._iepLetterContent().accomMH[0],/^Anxiety: supports that help the child join in/); } },
+  { name: 'A&P note: anxiety, mood and OCD accommodations follow the letter (reviewed, nothing open-ended, safety screen excluded)',
+    setup(S){ S.ageGroup='adolescent'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; ['anxiety','ocd','depression'].forEach(k=>S.comorbid.add(k)); S.depressionSafety='positive'; },
+    check(a){ const n=a.generateNote(); const t=[n.main,n.assessment,n.plan].join('\n'); const i=t.indexOf('  Supports for Anxiety, Mood, and OCD (');
+              assert.ok(i>0, 'the note prints the group under its own sub-heading');
+              const grp=t.slice(i).split('\n').slice(0,4).join('\n');
+              assert.match(grp,/adjusted or reduced as the student improves; the autism supports above are ongoing\):/);
+              assert.match(grp,/- Anxiety: supports that help the student take part/); assert.match(grp,/- OCD: extra time for a defined period/); assert.match(grp,/- Mood and energy: during a period of low mood/);
+              assert.match(grp,/treating clinician where there is one/);
+              assert.ok(!/\d/.test(grp), 'no number or interval');
+              assert.ok(!/suicid|self-harm|safety screen|positive|during the episode/i.test(grp));
+              assert.ok(!/flexible deadlines|anxiety-driven avoidance/.test(t), 'the open-ended deadline is gone from the note');
+              a.S.comorbid.delete('anxiety'); a.S.comorbid.delete('ocd'); a.S.comorbid.delete('depression');
+              const m=a.generateNote(); assert.ok(![m.main,m.assessment,m.plan].join('\n').includes('Supports for Anxiety, Mood, and OCD')); } },
   { name: 'IEP mental-health supports: the lead names only ongoing supports this letter prints',
     setup(S){ S.ageGroup='schoolAge'; S.diagStatus='confirmed'; S.schoolDoc='iep_needed'; S.comorbid.add('anxiety'); },
     check(a){ let c=a._iepLetterContent();

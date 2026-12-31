@@ -104,8 +104,9 @@ Recommended IEP/504 accommodations based on current evaluation findings:
     - Motor accommodations: keyboarding or speech-to-text for longer written work, reduced copying demands, extended time on written tasks; step-by-step modeling for new motor tasks
   Behavioral and Emotional Accommodations:
     - Attention: extended time on assessments and lengthy assignments, preferential seating away from distractors, chunked assignments with check-ins, movement breaks
-    - Anxiety: designated calm-down space, graduated support for anxiety triggers, flexible deadlines for anxiety-driven avoidance, advance notice before schedule changes
     - Communication: AAC device access if applicable, visual and written directions in addition to verbal instructions, SLP consultation for classroom communication accommodations
+  Supports for Anxiety, Mood, and OCD (reviewed by the school team with the family at least as often as report cards or progress reports go home, and adjusted or reduced as the student improves; the autism supports above are ongoing):
+    - Anxiety: supports that help the student take part rather than avoid (brief break with a planned return, a smaller first step, deadlines moved to an agreed new date with the work still completed); reduced in steps as the student manages more, restored if the student struggles
   Note: School-based therapy (OT, SLP, PT) and clinic-based therapy address different goals and environments; concurrent services are medically appropriate and billable when IEP goals and clinic goals are documented as distinct. Families should not be advised to choose one setting over the other without prior authorization review.
 
 7. MEDICAL REFERRALS
